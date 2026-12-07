@@ -1,0 +1,164 @@
+ 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>SNACK SAMAD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:24px;background:#222;color:#e6bb58}
+h1{margin:0;font-size:26px}
+main{padding:14px;max-width:650px;margin:auto}
+section{background:#222;padding:16px;border-radius:14px;margin-bottom:14px}
+h2{font-size:19px;color:#e6bb58}
+input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:16px}
+input,select{background:#333;color:white;border:1px solid #555}
+button{background:#e6bb58;color:#111;border:0;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#292929;padding:15px;border-radius:10px;text-align:center}
+strong{display:block;color:#e6bb58;font-size:22px;margin-top:8px}
+.item{padding:12px 0;border-bottom:1px solid #444}
+.small{font-size:13px;color:#bbb}
+</style>
+</head>
+<body>
+<header>
+<h1>SNACK SAMAD</h1>
+<p>الإدارة اليومية للسناك</p>
+</header>
+<main>
+<label>تاريخ الخدمة</label>
+<input type="date" id="day" onchange="render()">
+<section class="grid">
+<div class="stat">المبيعات<strong id="sales">0</strong></div>
+<div class="stat">المشتريات<strong id="buy">0</strong></div>
+<div class="stat">المصاريف<strong id="expenses">0</strong></div>
+<div class="stat">الربح التقديري<strong id="profit">0</strong></div>
+</section>
+<section>
+<h2>تسجيل المبيعات</h2>
+<select id="product" onchange="price()">
+<option value="12,5">طورطيا عادي</option>
+<option value="15,7">طورطيا ميكس</option>
+<option value="20,13">باغيط كومبلي</option>
+<option value="6,3">حريرة</option>
+<option value="30,">غامبا 100 غرام</option>
+<option value="35,">غامبا 150 غرام</option>
+<option value=",">منتج آخر</option>
+</select>
+<input id="qty" type="number" min="1" value="1" placeholder="العدد">
+<input id="sell" type="number" min="0" placeholder="ثمن البيع">
+<input id="cost" type="number" min="0" placeholder="تكلفة التحضير للوحدة">
+<button onclick="sale()">تسجيل البيع</button>
+</section>
+<section>
+<h2>المشتريات والمصاريف</h2>
+<select id="kind">
+<option value="buy">شراء السلعة</option>
+<option value="expense">مصاريف أخرى</option>
+</select>
+<input id="desc" placeholder="اسم السلعة أو المصروف">
+<input id="amount" type="number" min="0" placeholder="المبلغ بالدرهم">
+<button onclick="expense()">تسجيل العملية</button>
+</section>
+<section>
+<h2>المخزون</h2>
+<select id="stockname">
+<option>الكفتة</option>
+<option>لاداند</option>
+<option>شاورما لاداند</option>
+<option>الصوصيص</option>
+<option>الكالامار</option>
+<option>غامبا</option>
+</select>
+<input id="kg" type="number" min="0" step="0.01" placeholder="الكمية المتبقية بالكيلو">
+<button onclick="stockSave()">تحديث المخزون</button>
+<div id="stocklist"></div>
+</section>
+<section>
+<h2>سجل العمليات اليومية</h2>
+<div id="history"></div>
+</section>
+<p class="small">البيانات محفوظة في هذا المتصفح فقط. الربح تقديري بعد تكلفة المنتجات المباعة والمصاريف الأخرى.</p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let records=JSON.parse(localStorage.getItem('samadRecords')||'[]');
+let stock=JSON.parse(localStorage.getItem('samadStock')||'{}');
+const now=new Date();
+el('day').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function money(n){return n.toFixed(2)+' DH'}
+function price(){
+let p=el('product').value.split(',');
+el('sell').value=p[0];
+el('cost').value=p[1];
+}
+function save(){
+localStorage.setItem('samadRecords',JSON.stringify(records));
+render();
+}
+function sale(){
+let q=Number(el('qty').value);
+let p=Number(el('sell').value);
+let c=Number(el('cost').value);
+if(!el('day').value||!Number.isInteger(q)||q<1||!el('sell').value||!el('cost').value||p<=0||c<0){alert('أدخل العدد والثمن والتكلفة');return}
+records.push({id:Date.now(),date:el('day').value,type:'sale',name:el('product').selectedOptions[0].text,amount:q*p,cost:q*c,qty:q});
+save();
+}
+function expense(){
+let a=Number(el('amount').value);
+let d=el('desc').value.trim();
+if(!d||a<=0||!el('day').value){alert('أدخل الاسم والمبلغ');return}
+records.push({id:Date.now(),date:el('day').value,type:el('kind').value,name:d,amount:a});
+save();
+el('amount').value='';
+el('desc').value='';
+}
+function stockSave(){
+let k=Number(el('kg').value);
+if(el('kg').value===''||k<0)return;
+stock[el('stockname').value]=k;
+localStorage.setItem('samadStock',JSON.stringify(stock));
+render();
+}
+function remove(id){
+if(confirm('حذف هذه العملية؟')){
+records=records.filter(r=>r.id!==id);
+save();
+}}
+function render(){
+let s=0,b=0,e=0,c=0;
+el('history').textContent='';
+records.filter(r=>r.date===el('day').value).forEach(r=>{
+if(r.type==='sale'){s+=r.amount;c+=r.cost}
+if(r.type==='buy')b+=r.amount;
+if(r.type==='expense')e+=r.amount;
+let div=document.createElement('div');
+div.className='item';
+div.textContent=({sale:'بيع',buy:'شراء',expense:'مصروف'}[r.type])+' — '+r.name+' — '+money(r.amount);
+let btn=document.createElement('button');
+btn.textContent='حذف العملية';
+btn.onclick=()=>remove(r.id);
+div.appendChild(btn);
+el('history').appendChild(div);
+});
+el('sales').textContent=money(s);
+el('buy').textContent=money(b);
+el('expenses').textContent=money(e);
+el('profit').textContent=money(s-c-e);
+el('stocklist').textContent='';
+Object.entries(stock).forEach(([name,kg])=>{
+let d=document.createElement('div');
+d.className='item';
+d.textContent=name+' : '+kg+' kg'+(kg<0.5?' ⚠️ مخزون منخفض':'');
+el('stocklist').appendChild(d);
+});
+}
+price();
+render();
+</script>
+</body>
+</html>
