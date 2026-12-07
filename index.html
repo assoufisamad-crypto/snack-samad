@@ -46,3 +46,38 @@ async function scanTicket(){
 }
 render();
 </script>
+<script>
+scanTicket = async function(){
+  const f = $('scanPhoto').files[0];
+  if(!f) return alert('اختر صورة الإيتيكيت');
+  const status = $('scanStatus');
+  status.textContent = 'جاري تحليل الصورة...';
+  try {
+    const result = await Tesseract.recognize(f,'fra');
+    const t = result.data.text.toUpperCase().replace(/,/g,'.');
+    const w = t.match(/(\d+\.\d{3})\s*K[G6]/);
+    const r = t.match(/(\d+(?:\.\d{1,2})?)\s*D[H4]\s*\/\s*K[G6]/);
+    const total = t.match(/TOTAL\s*T\.?\s*T\.?\s*C\.?\s*[:\s]*(\d+\.\d{2})/);
+    const names = [/KEFTA|HACHE/,/DINDE/,/CHAWARMA|SHAWARMA/,/SAUCISSE|MERGUEZ/,/CALAMAR/,/GAMBAS|CREVETTE/];
+    let i = /CHAWARMA|SHAWARMA/.test(t) ? 2 : names.findIndex(x=>x.test(t));
+    let kg = w ? Number(w[1]) : 0;
+    let rate = r ? Number(r[1]) : 0;
+    let sum = total ? Number(total[1]) : 0;
+    if(!rate && kg && sum) rate = Math.round(sum/kg*100)/100;
+    if(!kg && rate && sum) kg = Math.round(sum/rate*1000)/1000;
+    if(i>=0) $('mat').value=i;
+    $('kg').value=kg||'';
+    $('rate').value=rate||'';
+    $('scanText').value =
+      'السلعة: '+(i>=0?mats[i][0]:'اختر السلعة')+
+      '\nالوزن: '+(kg?Math.round(kg*1000)+' g':'غير معروف')+
+      '\nثمن الكيلو: '+(rate||'غير معروف')+
+      '\nالمجموع: '+(sum||(kg&&rate?(kg*rate).toFixed(2):'غير معروف'))+' DH';
+    status.textContent = i>=0 && kg && rate && (!sum || Math.abs(kg*rate-sum)<0.02)
+      ? 'راجع المعلومات ثم اضغط حفظ الشراء'
+      : 'القراءة ناقصة أو غير مطابقة. صحح المعلومات قبل الحفظ';
+  } catch(e){
+    status.textContent='تعذرت القراءة. تحقق من الإنترنت والصورة';
+  }
+};
+</script>
