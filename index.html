@@ -1,164 +1,233 @@
- 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171717">
-<title>SNACK SAMAD</title>
+<title>SNACK SAMAD V3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:24px;background:#222;color:#e6bb58}
-h1{margin:0;font-size:26px}
-main{padding:14px;max-width:650px;margin:auto}
-section{background:#222;padding:16px;border-radius:14px;margin-bottom:14px}
-h2{font-size:19px;color:#e6bb58}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:16px}
-input,select{background:#333;color:white;border:1px solid #555}
-button{background:#e6bb58;color:#111;border:0;font-weight:bold}
+body{margin:0;background:#111;color:white;font:16px Arial}
+header{text-align:center;background:#222;padding:25px;color:#e4bb55}
+main{padding:14px;max-width:700px;margin:auto}
+section{background:#222;padding:16px;border-radius:16px;margin:14px 0}
+h2{color:#e4bb55;font-size:20px}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #555;border-radius:9px;background:#333;color:white;font-size:16px}
+button{background:#e4bb55;color:#111;font-weight:bold;border:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#292929;padding:15px;border-radius:10px;text-align:center}
-strong{display:block;color:#e6bb58;font-size:22px;margin-top:8px}
-.item{padding:12px 0;border-bottom:1px solid #444}
-.small{font-size:13px;color:#bbb}
+.stat{background:#292929;text-align:center;padding:18px 5px;border-radius:12px}
+strong{display:block;color:#e4bb55;font-size:24px;margin-top:10px}
+.item{border-bottom:1px solid #555;padding:12px 0}
+small{color:#bbb}
 </style>
 </head>
 <body>
 <header>
 <h1>SNACK SAMAD</h1>
-<p>الإدارة اليومية للسناك</p>
+<p>الإدارة اليومية للسناك — V3</p>
 </header>
 <main>
 <label>تاريخ الخدمة</label>
 <input type="date" id="day" onchange="render()">
 <section class="grid">
 <div class="stat">المبيعات<strong id="sales">0</strong></div>
-<div class="stat">المشتريات<strong id="buy">0</strong></div>
+<div class="stat">المشتريات<strong id="purchases">0</strong></div>
 <div class="stat">المصاريف<strong id="expenses">0</strong></div>
 <div class="stat">الربح التقديري<strong id="profit">0</strong></div>
 </section>
 <section>
 <h2>تسجيل المبيعات</h2>
-<select id="product" onchange="price()">
-<option value="12,5">طورطيا عادي</option>
-<option value="15,7">طورطيا ميكس</option>
-<option value="20,13">باغيط كومبلي</option>
-<option value="6,3">حريرة</option>
-<option value="30,">غامبا 100 غرام</option>
-<option value="35,">غامبا 150 غرام</option>
-<option value=",">منتج آخر</option>
-</select>
-<input id="qty" type="number" min="1" value="1" placeholder="العدد">
-<input id="sell" type="number" min="0" placeholder="ثمن البيع">
-<input id="cost" type="number" min="0" placeholder="تكلفة التحضير للوحدة">
-<button onclick="sale()">تسجيل البيع</button>
+<select id="product" onchange="quote()"></select>
+<label>العدد</label>
+<input id="qty" type="number" min="1" value="1" oninput="quote()">
+<p id="quote"></p>
+<button onclick="sell()">تسجيل البيع</button>
 </section>
 <section>
-<h2>المشتريات والمصاريف</h2>
-<select id="kind">
-<option value="buy">شراء السلعة</option>
-<option value="expense">مصاريف أخرى</option>
-</select>
-<input id="desc" placeholder="اسم السلعة أو المصروف">
+<h2>شراء السلعة والمخزون</h2>
+<select id="material" onchange="purchaseQuote()"></select>
+<label>الكمية بالكيلوغرام</label>
+<input id="kg" type="number" min="0.001" step="0.001" value="1" oninput="purchaseQuote()">
+<label>ثمن الكيلو بالدرهم</label>
+<input id="rate" type="number" min="0" step="0.01">
+<button onclick="buy()">تسجيل المشتريات</button>
+</section>
+<section>
+<h2>المصاريف</h2>
+<input id="reason" placeholder="نوع المصروف">
 <input id="amount" type="number" min="0" placeholder="المبلغ بالدرهم">
-<button onclick="expense()">تسجيل العملية</button>
+<button onclick="expense()">تسجيل المصروف</button>
 </section>
 <section>
-<h2>المخزون</h2>
-<select id="stockname">
-<option>الكفتة</option>
-<option>لاداند</option>
-<option>شاورما لاداند</option>
-<option>الصوصيص</option>
-<option>الكالامار</option>
-<option>غامبا</option>
-</select>
-<input id="kg" type="number" min="0" step="0.01" placeholder="الكمية المتبقية بالكيلو">
-<button onclick="stockSave()">تحديث المخزون</button>
-<div id="stocklist"></div>
+<h2>المخزون المتتبع</h2>
+<div id="stock"></div>
+<small>المخزون محسوب من المشتريات ناقص أوزان السندويتشات المباعة. سجل مخزون البداية قبل الاستعمال.</small>
 </section>
 <section>
 <h2>سجل العمليات اليومية</h2>
 <div id="history"></div>
 </section>
-<p class="small">البيانات محفوظة في هذا المتصفح فقط. الربح تقديري بعد تكلفة المنتجات المباعة والمصاريف الأخرى.</p>
+<section>
+<h2>تعديل المنيو والأثمنة</h2>
+<select id="editProduct" onchange="editLoad()"></select>
+<label>ثمن البيع</label>
+<input id="editPrice" type="number" min="0" step="0.01">
+<label>تكلفة التحضير</label>
+<input id="editCost" type="number" min="0" step="0.01">
+<button onclick="editSave()">حفظ الثمن والتكلفة</button>
+</section>
+<section>
+<h2>النسخ الاحتياطي</h2>
+<button onclick="backup()">إظهار نسخة البيانات</button>
+<textarea id="backupText" style="width:100%;height:130px;background:#333;color:white" placeholder="نسخة البيانات"></textarea>
+<button onclick="restore()">استرجاع البيانات</button>
+<small>انسخ البيانات واحفظها في Samsung Notes خارج التطبيق.</small>
+</section>
 </main>
 <script>
-const el=id=>document.getElementById(id);
-let records=JSON.parse(localStorage.getItem('samadRecords')||'[]');
-let stock=JSON.parse(localStorage.getItem('samadStock')||'{}');
-const now=new Date();
-el('day').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-function money(n){return n.toFixed(2)+' DH'}
-function price(){
-let p=el('product').value.split(',');
-el('sell').value=p[0];
-el('cost').value=p[1];
+const $=id=>document.getElementById(id);
+const materials=[
+["الكفتة",60,[15,20,30]],
+["لاداند",60,[15,20,30]],
+["شاورما لاداند",60,[15,20,30]],
+["الصوصيص",55,[15,20,30]],
+["الكالامار",90,[20,25,35]],
+["غامبا",140,[20,30,35]]
+];
+const defaults=[];
+materials.forEach((m,i)=>{
+[50,100,150].forEach((g,j)=>{
+defaults.push({name:m[0]+" "+g+" غرام",price:m[2][j],cost:m[1]*g/1000+4,material:i,grams:g});
+});
+});
+defaults.push(
+{name:"طورطيا عادي",price:12,cost:5},
+{name:"طورطيا ميكس",price:15,cost:7},
+{name:"باغيط كومبلي",price:20,cost:13},
+{name:"حريرة",price:6,cost:3}
+);
+function load(key,fallback){
+try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}
 }
+let menu=load("samad3menu",defaults);
+let records=load("samad3records",[]);
+const now=new Date();
+$("day").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+function money(n){return Number(n).toFixed(2)+" DH"}
 function save(){
-localStorage.setItem('samadRecords',JSON.stringify(records));
+try{
+localStorage.setItem("samad3menu",JSON.stringify(menu));
+localStorage.setItem("samad3records",JSON.stringify(records));
+return true;
+}catch(e){alert("تعذر حفظ البيانات");return false}
+}
+function fill(){
+["product","editProduct"].forEach(id=>{
+$(id).innerHTML="";
+menu.forEach((p,i)=>$(id).add(new Option(p.name,i)));
+});
+$("material").innerHTML="";
+materials.forEach((m,i)=>$("material").add(new Option(m[0],i)));
+quote();editLoad();purchaseQuote();
+}
+function quote(){
+let p=menu[+$("product").value];
+let q=+$("qty").value;
+if(!p)return;
+$("quote").textContent="البيع: "+money(p.price*q)+" | التكلفة: "+money(p.cost*q)+" | الربح: "+money((p.price-p.cost)*q);
+}
+function add(r){
+if(!$("day").value)return alert("اختر التاريخ");
+r.date=$("day").value;
+records.push(r);
+if(!save()){records.pop();return}
 render();
 }
-function sale(){
-let q=Number(el('qty').value);
-let p=Number(el('sell').value);
-let c=Number(el('cost').value);
-if(!el('day').value||!Number.isInteger(q)||q<1||!el('sell').value||!el('cost').value||p<=0||c<0){alert('أدخل العدد والثمن والتكلفة');return}
-records.push({id:Date.now(),date:el('day').value,type:'sale',name:el('product').selectedOptions[0].text,amount:q*p,cost:q*c,qty:q});
-save();
+function sell(){
+let p=menu[+$("product").value],q=+$("qty").value;
+if(!p||!Number.isInteger(q)||q<1)return alert("أدخل العدد الصحيح");
+add({type:"sale",name:p.name,amount:p.price*q,cost:p.cost*q,material:p.material,grams:(p.grams||0)*q,qty:q});
+}
+function purchaseQuote(){
+$("rate").value=materials[+$("material").value][1];
+}
+function buy(){
+let i=+$("material").value,k=+$("kg").value,r=+$("rate").value;
+if(k<=0||r<0||!Number.isFinite(k*r))return alert("راجع الكمية والثمن");
+add({type:"buy",name:materials[i][0],amount:k*r,material:i,grams:k*1000});
 }
 function expense(){
-let a=Number(el('amount').value);
-let d=el('desc').value.trim();
-if(!d||a<=0||!el('day').value){alert('أدخل الاسم والمبلغ');return}
-records.push({id:Date.now(),date:el('day').value,type:el('kind').value,name:d,amount:a});
-save();
-el('amount').value='';
-el('desc').value='';
+let n=$("reason").value.trim(),a=+$("amount").value;
+if(!n||a<=0)return alert("أدخل المصروف والمبلغ");
+add({type:"expense",name:n,amount:a});
+$("reason").value="";$("amount").value="";
 }
-function stockSave(){
-let k=Number(el('kg').value);
-if(el('kg').value===''||k<0)return;
-stock[el('stockname').value]=k;
-localStorage.setItem('samadStock',JSON.stringify(stock));
-render();
+function editLoad(){
+let p=menu[+$("editProduct").value];
+$("editPrice").value=p.price;
+$("editCost").value=p.cost;
 }
-function remove(id){
-if(confirm('حذف هذه العملية؟')){
-records=records.filter(r=>r.id!==id);
-save();
-}}
+function editSave(){
+let p=menu[+$("editProduct").value];
+let a=+$("editPrice").value,b=+$("editCost").value;
+if(a<0||b<0)return alert("ثمن غير صحيح");
+p.price=a;p.cost=b;
+if(save()){quote();alert("تم الحفظ")}
+}
 function render(){
 let s=0,b=0,e=0,c=0;
-el('history').textContent='';
-records.filter(r=>r.date===el('day').value).forEach(r=>{
-if(r.type==='sale'){s+=r.amount;c+=r.cost}
-if(r.type==='buy')b+=r.amount;
-if(r.type==='expense')e+=r.amount;
-let div=document.createElement('div');
-div.className='item';
-div.textContent=({sale:'بيع',buy:'شراء',expense:'مصروف'}[r.type])+' — '+r.name+' — '+money(r.amount);
-let btn=document.createElement('button');
-btn.textContent='حذف العملية';
-btn.onclick=()=>remove(r.id);
-div.appendChild(btn);
-el('history').appendChild(div);
+let stock=materials.map(()=>0);
+$("history").innerHTML="";
+records.forEach((r,i)=>{
+if(r.date<=$("day").value){
+if(r.type==="buy")stock[r.material]+=r.grams;
+if(r.type==="sale"&&r.material!=null)stock[r.material]-=r.grams;
+}
+if(r.date!==$("day").value)return;
+if(r.type==="sale"){s+=r.amount;c+=r.cost}
+if(r.type==="buy")b+=r.amount;
+if(r.type==="expense")e+=r.amount;
+let d=document.createElement("div");
+d.className="item";
+let t=document.createElement("div");
+t.textContent=({sale:"بيع",buy:"شراء",expense:"مصروف"}[r.type])+" — "+r.name+" — "+money(r.amount);
+d.appendChild(t);
+let btn=document.createElement("button");
+btn.textContent="حذف العملية";
+btn.onclick=()=>{
+if(confirm("حذف هذه العملية؟")){
+records.splice(i,1);save();render();
+}};
+d.appendChild(btn);
+$("history").appendChild(d);
 });
-el('sales').textContent=money(s);
-el('buy').textContent=money(b);
-el('expenses').textContent=money(e);
-el('profit').textContent=money(s-c-e);
-el('stocklist').textContent='';
-Object.entries(stock).forEach(([name,kg])=>{
-let d=document.createElement('div');
-d.className='item';
-d.textContent=name+' : '+kg+' kg'+(kg<0.5?' ⚠️ مخزون منخفض':'');
-el('stocklist').appendChild(d);
+$("sales").textContent=money(s);
+$("purchases").textContent=money(b);
+$("expenses").textContent=money(e);
+$("profit").textContent=money(s-c-e);
+$("stock").innerHTML="";
+materials.forEach((m,i)=>{
+let d=document.createElement("div");
+d.className="item";
+d.textContent=m[0]+" : "+(stock[i]/1000).toFixed(3)+" kg";
+if(stock[i]<=0)d.style.color="#ff7777";
+$("stock").appendChild(d);
 });
 }
-price();
-render();
+function backup(){
+$("backupText").value=JSON.stringify({menu,records});
+$("backupText").select();
+}
+function restore(){
+try{
+let d=JSON.parse($("backupText").value);
+if(!Array.isArray(d.menu)||d.menu.length!==22||!Array.isArray(d.records))throw Error();
+if(!confirm("تعويض البيانات الحالية بالنسخة الاحتياطية؟"))return;
+menu=d.menu;records=d.records;
+save();fill();render();
+}catch(e){alert("النسخة غير صالحة")}
+}
+fill();render();
 </script>
 </body>
 </html>
