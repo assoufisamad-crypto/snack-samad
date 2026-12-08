@@ -81,3 +81,91 @@ scanTicket = async function(){
   }
 };
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+const barcodeProducts = {
+  "00080": [0,60],
+  "00084": [1,60],
+  "00100": [2,68],
+  "00088": [3,55]
+};
+
+const baseBarcodeRender = render;
+
+render = function(){
+  baseBarcodeRender();
+  if(tab !== 1) return;
+
+  const old = $('scanPhoto');
+  if(old) old.closest('section').remove();
+
+  $('view').insertAdjacentHTML('afterbegin',`
+  <section>
+    <h2>📷 سكانير الباركود</h2>
+    <input type="file" id="barcodePhoto"
+      accept="image/*" capture="environment">
+    <button class="action" onclick="readBarcode()">
+      قراءة الباركود
+    </button>
+    <label>رقم الباركود</label>
+    <input id="barcodeNumber" type="text"
+      inputmode="numeric" maxlength="13">
+    <button class="action" onclick="decodeBarcode()">
+      استخراج المعلومات
+    </button>
+    <p id="barcodeResult"></p>
+  </section>`);
+};
+
+function decodeBarcode(){
+  const code = $('barcodeNumber').value.trim();
+  const out = $('barcodeResult');
+
+  if(!/^20[0-9]{11}$/.test(code)){
+    out.textContent = 'باركود غير صالح';
+    return;
+  }
+
+  const product = barcodeProducts[code.slice(2,7)];
+  const grams = Number(code.slice(7,12));
+
+  if(!product || grams <= 0){
+    out.textContent = 'السلعة غير معروفة';
+    return;
+  }
+
+  $('mat').value = product[0];
+  $('kg').value = grams/1000;
+  $('rate').value = product[1];
+
+  out.textContent =
+    'السلعة: '+mats[product[0]][0]+
+    ' | الوزن: '+grams+' غرام'+
+    ' | ثمن الكيلو: '+product[1]+
+    ' DH | المجموع: '+
+    (grams*product[1]/1000).toFixed(2)+
+    ' DH. راجع الثمن ثم احفظ الشراء.';
+}
+
+async function readBarcode(){
+  const file = $('barcodePhoto').files[0];
+  if(!file) return alert('صور الباركود أولا');
+
+  $('barcodeResult').textContent = 'جاري قراءة الباركود...';
+  const url = URL.createObjectURL(file);
+
+  try{
+    const reader = new ZXing.BrowserMultiFormatReader();
+    const result = await reader.decodeFromImageUrl(url);
+    $('barcodeNumber').value = result.getText();
+    decodeBarcode();
+  }catch(e){
+    $('barcodeResult').textContent =
+      'تعذرت القراءة. صور الباركود عن قرب أو أدخل الأرقام يدويا.';
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+render();
+</script>
+
