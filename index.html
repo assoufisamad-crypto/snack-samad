@@ -83,7 +83,7 @@ scanTicket = async function(){
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="zxing.min.js"></script>
 <script>
 const barcodeProducts = {
   "00080": [0,60],
@@ -95,6 +95,7 @@ const barcodeProducts = {
 const baseBarcodeRender = render;
 
 render = function(){
+  stopBarcode();
   baseBarcodeRender();
   if(tab !== 1) return;
 
@@ -104,10 +105,10 @@ render = function(){
   $('view').insertAdjacentHTML('afterbegin',`
   <section>
     <h2>📷 سكانير الباركود</h2>
-    <input type="file" id="barcodePhoto"
-      accept="image/*" capture="environment">
+    <video id="barcodeVideo" autoplay muted playsinline style="display:none;width:100%;max-height:300px;background:#000"></video>
+    <button onclick="stopBarcode()">إغلاق الكاميرا</button>
     <button class="action" onclick="readBarcode()">
-      قراءة الباركود
+      فتح الكاميرا وقراءة الباركود
     </button>
     <label>رقم الباركود</label>
     <input id="barcodeNumber" type="text"
@@ -149,25 +150,42 @@ function decodeBarcode(){
     ' DH. راجع الثمن ثم احفظ الشراء.';
 }
 
-async function readBarcode(){
-  const file = $('barcodePhoto').files[0];
-  if(!file) return alert('صور الباركود أولا');
-
-  $('barcodeResult').textContent = 'جاري قراءة الباركود...';
-  const url = URL.createObjectURL(file);
-
-  try{
-    const reader = new ZXing.BrowserMultiFormatReader();
-    const result = await reader.decodeFromImageUrl(url);
-    $('barcodeNumber').value = result.getText();
-    decodeBarcode();
-  }catch(e){
-    $('barcodeResult').textContent =
-      'تعذرت القراءة. صور الباركود عن قرب أو أدخل الأرقام يدويا.';
-  }finally{
-    URL.revokeObjectURL(url);
+let liveReader = null;
+function stopBarcode(){
+  const reader = liveReader;
+  liveReader = null;
+  if(reader) reader.reset();
+  const video = $('barcodeVideo');
+  if(video){
+    if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+    video.srcObject=null;
+    video.style.display='none';
   }
 }
+async function readBarcode(){
+  stopBarcode();
+  const out = $('barcodeResult');
+  const video = $('barcodeVideo');
+  if(!window.ZXing){out.textContent='مكتبة السكانير غير موجودة في التطبيق';return;}
+  const reader = new ZXing.BrowserMultiFormatReader();
+  liveReader = reader;
+  video.style.display='block';
+  out.textContent='وجه الكاميرا نحو الباركود';
+  try{
+    await reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'}}},video,(result,error)=>{
+      if(liveReader!==reader || !result)return;
+      $('barcodeNumber').value=result.getText();
+      stopBarcode();
+      decodeBarcode();
+    });
+    if(liveReader!==reader)reader.reset();
+  }catch(e){
+    if(liveReader===reader){stopBarcode();out.textContent='تعذر فتح الكاميرا. تحقق من إذن الكاميرا أو أدخل الرقم يدويا.';}
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBarcode();});
+window.addEventListener('pagehide',stopBarcode);
+
 render();
 </script>
 
