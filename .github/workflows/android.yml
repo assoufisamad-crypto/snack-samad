@@ -36,7 +36,8 @@ jobs:
           mkdir -p app/assets app/src/com/snacksamad/app app/res/drawable
 
           cp index.html app/assets/index.html
-
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" -o app/assets/zxing.min.js
+          sed -i 's|https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js|zxing.min.js|g' app/assets/index.html
           cat > app/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
               package="com.snacksamad.app"
