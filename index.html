@@ -186,4 +186,50 @@ window.addEventListener('pagehide',stopBarcode);
 
 render();
 </script>
+<script>
+(function(){
+  const links=JSON.parse(localStorage.getItem('samadBarcodeLinks')||'{}');
+  Object.assign(barcodeProducts,links);
 
+  const previousRender=render;
+  render=function(){
+    previousRender();
+    if(tab!==1)return;
+
+    $('barcodeResult').insertAdjacentHTML('afterend',`
+      <h2>ربط الباركود بسلعة موجودة</h2>
+      <select id="linkMaterial">
+        ${mats.map((m,i)=>`<option value="${i}">${esc(m[0])}</option>`).join('')}
+      </select>
+      <button class="action" onclick="saveBarcodeLink()">
+        حفظ ربط الباركود
+      </button>
+    `);
+  };
+
+  window.saveBarcodeLink=function(){
+    const code=$('barcodeNumber').value.trim();
+    const i=Number($('linkMaterial').value);
+
+    if(!/^20[0-9]{11}$/.test(code))
+      return alert('اقرأ باركود الوزن أولا');
+
+    if(unit(i)!=='kg')
+      return alert('اختر سلعة بالكيلو');
+
+    const key=code.slice(2,7);
+
+    if(barcodeProducts[key]!==undefined &&
+       barcodeProducts[key]!==i)
+      return alert('الباركود مرتبط بسلعة أخرى');
+
+    links[key]=i;
+    localStorage.setItem('samadBarcodeLinks',JSON.stringify(links));
+    barcodeProducts[key]=i;
+    decodeBarcode();
+    alert('تم ربط الباركود بنجاح');
+  };
+
+  render();
+})();
+</script>
