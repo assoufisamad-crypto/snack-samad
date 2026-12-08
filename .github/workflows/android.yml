@@ -28,6 +28,8 @@ jobs:
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
 
       - name: Build Android application
+        env:
+          SIGNING_KEY: ${{ secrets.SAMAD_KEYSTORE_BASE64 }}
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
@@ -38,10 +40,12 @@ jobs:
           cat > app/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
               package="com.snacksamad.app"
-              android:versionCode="2"
-              android:versionName="5.1">
+              android:versionCode="3"
+              android:versionName="5.2">
               <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="32"/>
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.CAMERA"/>
+              <uses-feature android:name="android.hardware.camera" android:required="false"/>
               <application
                   android:label="SNACK SAMAD"
                   android:icon="@drawable/logo"
@@ -76,16 +80,20 @@ jobs:
           import android.app.Activity;
           import android.os.Bundle;
           import android.content.Intent;
+          import android.content.pm.PackageManager;
           import android.net.Uri;
           import android.webkit.WebView;
           import android.webkit.WebChromeClient;
           import android.webkit.WebViewClient;
           import android.webkit.ValueCallback;
+          import android.webkit.PermissionRequest;
           import android.widget.Toast;
 
           public class MainActivity extends Activity {
               private ValueCallback<Uri[]> fileCallback;
+              private PermissionRequest cameraRequest;
               private static final int FILE_REQUEST = 100;
+              private static final int CAMERA_REQUEST = 200;
 
               @Override
               public void onCreate(Bundle state) {
@@ -95,9 +103,55 @@ jobs:
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
                   web.getSettings().setAllowContentAccess(true);
+                  web.getSettings().setMediaPlaybackRequiresUserGesture(false);
                   web.setWebViewClient(new WebViewClient());
 
                   web.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onPermissionRequest(PermissionRequest request) {
+                          runOnUiThread(() -> {
+                              if (!"file".equals(request.getOrigin().getScheme())
+                                  || !"file:///android_asset/index.html".equals(web.getUrl())) {
+                                  request.deny();
+                                  return;
+                              }
+
+                              boolean video = false;
+                              for (String resource : request.getResources()) {
+                                  if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                                      video = true;
+                                  }
+                              }
+
+                              if (!video) {
+                                  request.deny();
+                                  return;
+                              }
+
+                              if (checkSelfPermission("android.permission.CAMERA")
+                                  == PackageManager.PERMISSION_GRANTED) {
+                                  request.grant(new String[]{
+                                      PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                                  });
+                              } else {
+                                  if (cameraRequest != null) {
+                                      cameraRequest.deny();
+                                  }
+                                  cameraRequest = request;
+                                  requestPermissions(
+                                      new String[]{"android.permission.CAMERA"},
+                                      CAMERA_REQUEST);
+                              }
+                          });
+                      }
+
+                      @Override
+                      public void onPermissionRequestCanceled(PermissionRequest request) {
+                          if (cameraRequest == request) {
+                              cameraRequest = null;
+                          }
+                      }
+
                       @Override
                       public boolean onShowFileChooser(
                           WebView view,
@@ -132,6 +186,28 @@ jobs:
 
                   setContentView(web);
                   web.loadUrl("file:///android_asset/index.html");
+              }
+
+              @Override
+              public void onRequestPermissionsResult(
+                  int requestCode,
+                  String[] permissions,
+                  int[] grantResults) {
+
+                  super.onRequestPermissionsResult(
+                      requestCode, permissions, grantResults);
+
+                  if (requestCode == CAMERA_REQUEST && cameraRequest != null) {
+                      if (grantResults.length > 0 &&
+                          grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                          cameraRequest.grant(new String[]{
+                              PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                          });
+                      } else {
+                          cameraRequest.deny();
+                      }
+                      cameraRequest = null;
+                  }
               }
 
               @Override
@@ -184,15 +260,19 @@ jobs:
 
           "$BT/zipalign" -f 4 unsigned.apk aligned.apk
 
-          keytool -genkeypair \
-            -keystore samad.keystore \
-            -storepass android \
-            -keypass android \
-            -alias samad \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Snack Samad"
+          if [ -n "$SIGNING_KEY" ]; then
+            printf '%s' "$SIGNING_KEY" | base64 -d > samad.keystore
+          else
+            keytool -genkeypair \
+              -keystore samad.keystore \
+              -storepass android \
+              -keypass android \
+              -alias samad \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Snack Samad"
+          fi
 
           "$BT/apksigner" sign \
             --ks samad.keystore \
