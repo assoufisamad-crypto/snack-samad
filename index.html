@@ -86,18 +86,25 @@ scanTicket = async function(){
 <script src="zxing.min.js"></script>
 <script>
 const barcodeProducts = {
-  "00080": [0,60],
-  "00084": [1,60],
-  "00100": [2,68],
-  "00088": [3,55]
+  "00080": 0,
+  "00084": 1,
+  "00100": 2,
+  "00088": 3
 };
 
+function purchaseRate(i){
+  const day = $('day').value;
+  const last = records.filter(r=>r.type==='buy' && r.material===Number(i) && r.date<=day && r.grams>0 && Number.isFinite(r.amount)).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  return last ? Math.round(last.amount/last.grams*100000)/100 : mats[i][1];
+}
 const baseBarcodeRender = render;
 
 render = function(){
   stopBarcode();
   baseBarcodeRender();
   if(tab !== 1) return;
+  $('rate').value = purchaseRate(Number($('mat').value));
+  $('mat').onchange = function(){ $('rate').value = purchaseRate(Number(this.value)); };
 
   const old = $('scanPhoto');
   if(old) old.closest('section').remove();
@@ -132,21 +139,22 @@ function decodeBarcode(){
   const product = barcodeProducts[code.slice(2,7)];
   const grams = Number(code.slice(7,12));
 
-  if(!product || grams <= 0){
+  if(product === undefined || grams <= 0){
     out.textContent = 'السلعة غير معروفة';
     return;
   }
 
-  $('mat').value = product[0];
+  const rate = purchaseRate(product);
+  $('mat').value = product;
   $('kg').value = grams/1000;
-  $('rate').value = product[1];
+  $('rate').value = rate;
 
   out.textContent =
-    'السلعة: '+mats[product[0]][0]+
+    'السلعة: '+mats[product][0]+
     ' | الوزن: '+grams+' غرام'+
-    ' | ثمن الكيلو: '+product[1]+
+    ' | ثمن الكيلو: '+rate+
     ' DH | المجموع: '+
-    (grams*product[1]/1000).toFixed(2)+
+    (grams*rate/1000).toFixed(2)+
     ' DH. راجع الثمن ثم احفظ الشراء.';
 }
 
