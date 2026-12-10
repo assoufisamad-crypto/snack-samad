@@ -236,3 +236,23 @@ render();
   render();
 })();
 </script>
+
+<script>
+(function(){
+const cart=new Map();
+const panel=document.createElement('section');panel.hidden=true;panel.id='samadOrderDraft';document.querySelector('main').prepend(panel);
+const launch=document.createElement('button');launch.className='action';launch.textContent='طلبات الزبائن | Commandes clients';panel.before(launch);
+let fr=false;
+function draw(){
+panel.dir=fr?'ltr':'rtl';
+panel.innerHTML='<button id="orderLang">'+(fr?'العربية':'Français')+'</button><h2>'+(fr?'Nouvelle commande':'طلب جديد')+'</h2><div class="grid" id="orderProducts"></div><h2>'+(fr?'Panier':'سلة الطلب')+'</h2><div id="orderCart"></div><strong id="orderTotal"></strong><p>'+(fr?'Brouillon local — envoi cuisine non connecté.':'مسودة محلية — الإرسال للمطبخ غير مربوط بعد.')+'</p>';
+panel.querySelector('#orderLang').onclick=()=>{fr=!fr;draw()};
+const products=panel.querySelector('#orderProducts');
+menu.forEach((p,i)=>{const b=document.createElement('button');b.className='card';b.textContent=p.name+' — '+money(p.price);b.onclick=()=>{cart.set(i,(cart.get(i)||0)+1);draw()};products.append(b)});
+let total=0;const rows=panel.querySelector('#orderCart');
+for(const [i,q] of cart){const p=menu[i];if(!p)continue;total+=Number(p.price)*q;const row=document.createElement('div');row.className='line';row.textContent=p.name+' × '+q+' — '+money(p.price*q)+' ';const b=document.createElement('button');b.textContent='−';b.onclick=()=>{q>1?cart.set(i,q-1):cart.delete(i);draw()};row.append(b);rows.append(row)}
+panel.querySelector('#orderTotal').textContent=(fr?'Total : ':'المجموع: ')+money(total);
+}
+launch.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)draw()};
+})();
+</script>
