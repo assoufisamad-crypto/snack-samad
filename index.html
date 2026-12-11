@@ -253,7 +253,12 @@ const raw=await response.text();return raw?JSON.parse(raw):null;
 const panel=document.createElement('section');panel.hidden=true;panel.id='samadOrderDraft';document.querySelector('main').prepend(panel);
 const launch=document.createElement('button');launch.className='action';launch.textContent='طلبات الزبائن | Commandes clients';panel.before(launch);
 let fr=false;
+let knownOrders=null;
 function draw(){
+const kitchen=session?.user?.app_metadata?.samad_role==='kitchen';
+for(const el of document.querySelectorAll('header,main > :not(#samadOrderDraft)')){if(el===launch)continue;if(kitchen){if(!el.hasAttribute('data-samad-hidden')){el.setAttribute('data-samad-hidden',el.style.display);el.style.display='none'}}else if(el.hasAttribute('data-samad-hidden')){el.style.display=el.getAttribute('data-samad-hidden');el.removeAttribute('data-samad-hidden')}}
+launch.hidden=!!kitchen;
+
 panel.dir=fr?'ltr':'rtl';
 panel.innerHTML='<button id="orderLang">'+(fr?'العربية':'Français')+'</button><h2>'+(fr?'Nouvelle commande':'طلب جديد')+'</h2><div class="grid" id="orderProducts"></div><h2>'+(fr?'Panier':'سلة الطلب')+'</h2><div id="orderCart"></div><strong id="orderTotal"></strong><p>'+(fr?'Connexion requise pour envoyer en cuisine.':'خاص تسجيل الدخول باش ترسل الطلب للمطبخ.')+'</p>';
 panel.querySelector('#orderLang').onclick=()=>{fr=!fr;draw()};
@@ -271,12 +276,12 @@ const pass=document.createElement('input');pass.type='password';pass.placeholder
 const login=document.createElement('button');login.textContent=fr?'Connexion':'دخول';
 authBox.append(email,pass,login);login.onclick=async()=>{login.disabled=true;try{session=await orderApi('/auth/v1/token?grant_type=password','POST',{email:email.value.trim(),password:pass.value});pass.value='';draw()}catch(e){alert((fr?'Connexion impossible: ':'تعذر الدخول: ')+e.message);login.disabled=false}};
 }else{
-const logout=document.createElement('button');logout.textContent=fr?'Déconnexion':'خروج';logout.onclick=()=>{session=null;draw()};authBox.append(logout);
+const logout=document.createElement('button');logout.textContent=fr?'Déconnexion':'خروج';logout.onclick=()=>{session=null;knownOrders=null;draw()};authBox.append(logout);
 if(session.user?.app_metadata?.samad_role==='kitchen'){
 panel.querySelector('#orderProducts').hidden=true;panel.querySelector('#orderCart').hidden=true;panel.querySelector('#orderTotal').hidden=true;clear.hidden=true;share.hidden=true;
 const list=document.createElement('div');authBox.append(list);
 const refresh=document.createElement('button');refresh.textContent=fr?'Actualiser':'تحديث الطلبات';authBox.append(refresh);
-async function refreshKitchen(){if(!session||!list.isConnected)return;try{const orders=await orderApi('/rest/v1/orders?select=id,items,status,created_at&status=eq.pending&order=created_at.asc');list.replaceChildren();for(const order of orders){const card=document.createElement('section');const title=document.createElement('strong');title.textContent=new Date(order.created_at).toLocaleTimeString();card.append(title);for(const item of (Array.isArray(order.items)?order.items:[])){const line=document.createElement('p');line.textContent=String(item.name)+' × '+String(item.quantity);card.append(line)}const done=document.createElement('button');done.className='action';done.textContent=fr?'Prête':'واجد';done.onclick=async()=>{done.disabled=true;try{await orderApi('/rest/v1/orders?id=eq.'+encodeURIComponent(order.id)+'&status=eq.pending','PATCH',{status:'ready'});await refreshKitchen()}catch(e){alert(e.message);done.disabled=false}};card.append(done);list.append(card)}if(!orders.length)list.textContent=fr?'Aucune commande':'ما كاين حتى طلب جديد'}catch(e){list.textContent=(fr?'Erreur : ':'خطأ: ')+e.message}}
+async function refreshKitchen(){if(!session||!list.isConnected)return;try{const orders=await orderApi('/rest/v1/orders?select=id,items,status,created_at&status=eq.pending&order=created_at.asc');const ids=new Set(orders.map(o=>o.id));if(knownOrders&&orders.some(o=>!knownOrders.has(o.id))){try{navigator.vibrate?.([250,100,250]);const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();osc.connect(ctx.destination);osc.frequency.value=880;osc.start();osc.stop(ctx.currentTime+0.3);osc.onended=()=>ctx.close()}catch(e){}}knownOrders=ids;list.replaceChildren();for(const order of orders){const card=document.createElement('section');const title=document.createElement('strong');title.textContent=new Date(order.created_at).toLocaleTimeString();card.append(title);for(const item of (Array.isArray(order.items)?order.items:[])){const line=document.createElement('p');line.textContent=String(item.name)+' × '+String(item.quantity);card.append(line)}const done=document.createElement('button');done.className='action';done.textContent=fr?'Prête':'واجد';done.onclick=async()=>{done.disabled=true;try{await orderApi('/rest/v1/orders?id=eq.'+encodeURIComponent(order.id)+'&status=eq.pending','PATCH',{status:'ready'});await refreshKitchen()}catch(e){alert(e.message);done.disabled=false}};card.append(done);list.append(card)}if(!orders.length)list.textContent=fr?'Aucune commande':'ما كاين حتى طلب جديد'}catch(e){list.textContent=(fr?'Erreur : ':'خطأ: ')+e.message}}
 refresh.onclick=refreshKitchen;refreshKitchen();
 const timer=setInterval(()=>{if(!list.isConnected||!session){clearInterval(timer);return}refreshKitchen()},5000);
 return;
