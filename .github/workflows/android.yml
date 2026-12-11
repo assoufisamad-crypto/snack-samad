@@ -24,6 +24,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Validate customer JavaScript
+        run: |
+          python3 -c "import re; from pathlib import Path; s=Path('menu.html').read_text(); Path('/tmp/menu-check.js').write_text('\n'.join(re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S)))"
+          node --check /tmp/menu-check.js
+
       - name: Setup Android SDK
         run: |
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
