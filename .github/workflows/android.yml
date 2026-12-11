@@ -3,7 +3,7 @@ name: Build SNACK SAMAD APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [snack-samad-client]
     paths:
       - 'index.html'
       - 'menu.html'
@@ -299,8 +299,8 @@ jobs:
         run: |
           mkdir -p customer/assets customer/src/com/snacksamad/customer customer/classes customer/dex
           cp menu.html customer/assets/menu.html
-          sed 's/com.snacksamad.app/com.snacksamad.customer/g; s/android:label="SNACK SAMAD"/android:label="SNACK SAMAD Menu"/g' app/AndroidManifest.xml > customer/AndroidManifest.xml
-          sed 's/package com.snacksamad.app;/package com.snacksamad.customer;/; s@web.loadUrl("file:///android_asset/index.html")@web.loadUrl("file:///android_asset/menu.html")@' app/src/com/snacksamad/app/MainActivity.java > customer/src/com/snacksamad/customer/MainActivity.java
+          sed 's/com.snacksamad.app/com.snacksamad.client/g; s/android:label="SNACK SAMAD"/android:label="SNACK SAMAD CLIENT"/g' app/AndroidManifest.xml > customer/AndroidManifest.xml
+          sed 's/package com.snacksamad.app;/package com.snacksamad.client;/; s@web.loadUrl("file:///android_asset/index.html")@web.loadUrl("file:///android_asset/menu.html")@' app/src/com/snacksamad/app/MainActivity.java > customer/src/com/snacksamad/customer/MainActivity.java
           BT="$ANDROID_HOME/build-tools/35.0.0"
           JAR="$ANDROID_HOME/platforms/android-35/android.jar"
           "$BT/aapt2" link -I "$JAR" --manifest customer/AndroidManifest.xml -A customer/assets -o customer/unsigned.apk resources.zip
