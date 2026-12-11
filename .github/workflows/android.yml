@@ -43,8 +43,8 @@ jobs:
           cat > app/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
               package="com.snacksamad.app"
-              android:versionCode="5"
-              android:versionName="5.4">
+              android:versionCode="6"
+              android:versionName="5.5">
               <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="32"/>
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.CAMERA"/>
@@ -106,6 +106,7 @@ jobs:
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
                   web.getSettings().setAllowContentAccess(true);
+                  web.getSettings().setAllowUniversalAccessFromFileURLs(true);
                   web.getSettings().setMediaPlaybackRequiresUserGesture(false);
                   web.setWebViewClient(new WebViewClient() {
                       @Override
