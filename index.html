@@ -252,6 +252,9 @@ const orderMenu=menu.concat([{name:'Coca-Cola',price:5},{name:'Fanta',price:5},{
 let total=0;const rows=panel.querySelector('#orderCart');
 for(const [i,q] of cart){const p=orderMenu[i];if(!p)continue;total+=Number(p.price)*q;const row=document.createElement('div');row.className='line';row.textContent=p.name+' × '+q+' — '+money(p.price*q)+' ';const b=document.createElement('button');b.textContent='−';b.onclick=()=>{q>1?cart.set(i,q-1):cart.delete(i);draw()};row.append(b);rows.append(row)}
 panel.querySelector('#orderTotal').textContent=(fr?'Total : ':'المجموع: ')+money(total);
+const clear=document.createElement('button');clear.textContent=fr?'Vider le panier':'إفراغ السلة';clear.disabled=!cart.size;clear.onclick=()=>{if(confirm(fr?'Vider la commande ?':'واش تمحي الطلب؟')){cart.clear();draw()}};panel.append(clear);
+const share=document.createElement('button');share.className='action';share.textContent=fr?'Partager la commande sur WhatsApp':'مشاركة الطلب عبر واتساب';share.disabled=!cart.size;share.onclick=()=>{const lines=['SNACK SAMAD — Commande',...Array.from(cart,([i,q])=>orderMenu[i]?orderMenu[i].name+' × '+q:''),'Total: '+money(total)];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank')};panel.append(share);
+
 }
 launch.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)draw()};
 })();
