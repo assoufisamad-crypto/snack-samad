@@ -240,6 +240,7 @@ render();
 <script>
 (function(){
 const cart=new Map();
+let sendingOrder=false;
 const ownerId='fbef1b76-2267-48f6-b94c-fffd6831f42c';
 const apiBase='https://vrvbdqstwkeduusxmklp.supabase.co', apiKey="sb_publishable_UK5XtDZJcAVk0REJtt4XJw_8TMASghA";
 let session=null;
@@ -297,8 +298,8 @@ return;
 }
 if(session.user?.id!==ownerId){const warning=document.createElement('p');warning.textContent=fr?'Compte non autorisé pour la caisse.':'هاد الحساب ما عندوش صلاحية إرسال طلبات الإدارة.';authBox.append(warning);return;}
 const history=document.createElement('div');authBox.append(history);async function ownerOrders(){if(!session||!history.isConnected)return;try{const rows=await orderApi('/rest/v1/orders?select=id,items,status,created_at&order=created_at.desc&limit=20');history.replaceChildren();const heading=document.createElement('h2');heading.textContent=fr?'Suivi des commandes':'متابعة الطلبات';history.append(heading);for(const row of rows){const line=document.createElement('p');line.textContent=new Date(row.created_at).toLocaleTimeString()+' — '+(row.status==='ready'?(fr?'Prête':'واجدة'):(fr?'En attente':'قيد الانتظار'))+' — '+(Array.isArray(row.items)?row.items.map(i=>i.name+' × '+i.quantity).join('، '):'');history.append(line)}}catch(e){history.textContent=(fr?'Erreur : ':'خطأ: ')+e.message}}ownerOrders();const ownerTimer=setInterval(()=>{if(!history.isConnected||!session){clearInterval(ownerTimer);return}ownerOrders()},5000);
-const send=document.createElement('button');send.className='action';send.textContent=fr?'Envoyer en cuisine':'إرسال للمطبخ';send.disabled=!cart.size;authBox.append(send);
-send.onclick=async()=>{send.disabled=true;try{await orderApi('/rest/v1/orders','POST',{items:Array.from(cart,([i,q])=>({name:orderMenu[i].name,quantity:q})),status:'pending'});cart.clear();draw();alert(fr?'Commande envoyée':'تم إرسال الطلب')}catch(e){alert((fr?'Envoi impossible: ':'تعذر الإرسال: ')+e.message);send.disabled=false}};
+const send=document.createElement('button');send.className='action';send.textContent=fr?'Envoyer en cuisine':'إرسال للمطبخ';send.disabled=!cart.size||sendingOrder;authBox.append(send);
+send.onclick=async()=>{if(sendingOrder||!cart.size)return;sendingOrder=true;send.disabled=true;try{await orderApi('/rest/v1/orders','POST',{items:Array.from(cart,([i,q])=>({name:orderMenu[i].name,quantity:q})),status:'pending'});sendingOrder=false;cart.clear();draw();alert(fr?'Commande envoyée':'تم إرسال الطلب')}catch(e){alert((fr?'Envoi impossible: ':'تعذر الإرسال: ')+e.message);sendingOrder=false;send.disabled=false}};
 }
 
 
