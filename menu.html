@@ -92,7 +92,7 @@ if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl|
 if(name==='باغيط كومبلي'){
  b.classList.add('featured');
  const info=document.createElement('small');
- info.textContent='بـ6 مكونات';
+ info.textContent='طون، لانشون إسباني، لانشون مغربي، فريت، البيض، وفرماج تاج';
  b.append(info)
 }if(photoAdmin){const edit=document.createElement('button');edit.textContent='Modifier la photo';edit.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{if(!f.files[0])return;const bitmap=await createImageBitmap(f.files[0]);const c=document.createElement('canvas');const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bitmap,0,0,c.width,c.height);const url=c.toDataURL('image/png');const {data,error}=await sb.from('menu').update({image_url:url}).in('id',variants.map(j=>menu[j][3])).select('id');if(error||!data?.length)throw Error(error?.message||'Permission refusée');variants.forEach(j=>menu[j][2]=url);renderMenu();status('Photo enregistrée')}catch(e){status(e.message)}};f.click()};b.append(edit)}const fav=document.createElement('button');
 fav.className='fav';
