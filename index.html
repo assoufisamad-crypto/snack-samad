@@ -272,10 +272,10 @@ const clear=document.createElement('button');clear.textContent=fr?'Vider le pani
 const share=document.createElement('button');share.className='action';share.textContent=fr?'Partager la commande sur WhatsApp':'مشاركة الطلب عبر واتساب';share.disabled=!cart.size;share.onclick=()=>{const lines=['SNACK SAMAD — Commande',...Array.from(cart,([i,q])=>orderMenu[i]?orderMenu[i].name+' × '+q:''),'Total: '+money(total)];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank')};panel.append(share);
 const authBox=document.createElement('div');panel.append(authBox);
 if(!session){
-const email=document.createElement('input');email.type='email';email.placeholder='Email';
-const pass=document.createElement('input');pass.type='password';pass.placeholder=fr?'Mot de passe':'كلمة المرور';
+const email=document.createElement('input');email.type='text';email.autocapitalize='none';email.autocomplete='username';email.placeholder=fr?'Email ou cuisine':'البريد الإلكتروني أو cuisine';
+const pass=document.createElement('input');pass.type='password';pass.autocomplete='current-password';pass.placeholder=fr?'Mot de passe':'كلمة المرور';
 const login=document.createElement('button');login.textContent=fr?'Connexion':'دخول';
-authBox.append(email,pass,login);login.onclick=async()=>{login.disabled=true;try{session=await orderApi('/auth/v1/token?grant_type=password','POST',{email:email.value.trim(),password:pass.value});pass.value='';draw()}catch(e){alert((fr?'Connexion impossible: ':'تعذر الدخول: ')+e.message);login.disabled=false}};
+authBox.append(email,pass,login);login.onclick=async()=>{login.disabled=true;try{session=await orderApi('/auth/v1/token?grant_type=password','POST',{email:email.value.trim().toLowerCase()==='cuisine'?'cuisine@snack-samad.invalid':email.value.trim(),password:pass.value});pass.value='';draw()}catch(e){alert((fr?'Connexion impossible: ':'تعذر الدخول: ')+e.message);login.disabled=false}};
 }else{
 const logout=document.createElement('button');logout.textContent=fr?'Déconnexion':'خروج';logout.onclick=()=>{session=null;knownOrders=null;draw()};authBox.append(logout);
 if(session.user?.app_metadata?.samad_role==='kitchen'){
