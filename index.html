@@ -240,12 +240,22 @@ render();
 <script>
 (function(){
 const cart=new Map();
+const apiBase='https://vrvbdqstwkeduusxmklp.supabase.co', apiKey="sb_publishable_UK5XtDZJcAVk0REJtt4XJw_8TMASghA";
+let session=null;
+async function orderApi(path,method='GET',body){
+const headers={apikey:apiKey,'Content-Type':'application/json'};
+if(session)headers.Authorization='Bearer '+session.access_token;
+const response=await fetch(apiBase+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+if(!response.ok)throw new Error('HTTP '+response.status);
+const raw=await response.text();return raw?JSON.parse(raw):null;
+}
+
 const panel=document.createElement('section');panel.hidden=true;panel.id='samadOrderDraft';document.querySelector('main').prepend(panel);
 const launch=document.createElement('button');launch.className='action';launch.textContent='طلبات الزبائن | Commandes clients';panel.before(launch);
 let fr=false;
 function draw(){
 panel.dir=fr?'ltr':'rtl';
-panel.innerHTML='<button id="orderLang">'+(fr?'العربية':'Français')+'</button><h2>'+(fr?'Nouvelle commande':'طلب جديد')+'</h2><div class="grid" id="orderProducts"></div><h2>'+(fr?'Panier':'سلة الطلب')+'</h2><div id="orderCart"></div><strong id="orderTotal"></strong><p>'+(fr?'Brouillon local — envoi cuisine non connecté.':'مسودة محلية — الإرسال للمطبخ غير مربوط بعد.')+'</p>';
+panel.innerHTML='<button id="orderLang">'+(fr?'العربية':'Français')+'</button><h2>'+(fr?'Nouvelle commande':'طلب جديد')+'</h2><div class="grid" id="orderProducts"></div><h2>'+(fr?'Panier':'سلة الطلب')+'</h2><div id="orderCart"></div><strong id="orderTotal"></strong><p>'+(fr?'Connexion requise pour envoyer en cuisine.':'خاص تسجيل الدخول باش ترسل الطلب للمطبخ.')+'</p>';
 panel.querySelector('#orderLang').onclick=()=>{fr=!fr;draw()};
 const products=panel.querySelector('#orderProducts');
 const orderMenu=menu.concat([{name:'Coca-Cola',price:5},{name:'Fanta',price:5},{name:'Sprite',price:5},{name:'Hawai',price:7},{name:'Poms',price:7},{name:'الماء المعدني',price:5},{name:'فريت صغيرة',price:5}].filter(x=>!menu.some(p=>p.name===x.name)));orderMenu.forEach((p,i)=>{const b=document.createElement('button');b.className='card';const names=['Kefta','Dinde','Chawarma dinde','Saucisses','Calamars','Gambas'];const label=fr?(p.material!=null&&names[p.material]?names[p.material]+' '+p.grams+' g':({'طورطيا عادي':'Tortilla nature','طورطيا ميكس':'Tortilla mixte','باغيط كومبلي':'Baguette complète','حريرة':'Harira'}[p.name]||p.name)):p.name;const img=customPhoto(p.image)||(p.material!=null?photo(p.material):'');if(img)b.innerHTML=img;const caption=document.createElement('span');caption.textContent=label+' — '+money(p.price);b.append(caption);b.onclick=()=>{cart.set(i,(cart.get(i)||0)+1);draw()};products.append(b)});
@@ -254,6 +264,18 @@ for(const [i,q] of cart){const p=orderMenu[i];if(!p)continue;total+=Number(p.pri
 panel.querySelector('#orderTotal').textContent=(fr?'Total : ':'المجموع: ')+money(total);
 const clear=document.createElement('button');clear.textContent=fr?'Vider le panier':'إفراغ السلة';clear.disabled=!cart.size;clear.onclick=()=>{if(confirm(fr?'Vider la commande ?':'واش تمحي الطلب؟')){cart.clear();draw()}};panel.append(clear);
 const share=document.createElement('button');share.className='action';share.textContent=fr?'Partager la commande sur WhatsApp':'مشاركة الطلب عبر واتساب';share.disabled=!cart.size;share.onclick=()=>{const lines=['SNACK SAMAD — Commande',...Array.from(cart,([i,q])=>orderMenu[i]?orderMenu[i].name+' × '+q:''),'Total: '+money(total)];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank')};panel.append(share);
+const authBox=document.createElement('div');panel.append(authBox);
+if(!session){
+const email=document.createElement('input');email.type='email';email.placeholder='Email';
+const pass=document.createElement('input');pass.type='password';pass.placeholder=fr?'Mot de passe':'كلمة المرور';
+const login=document.createElement('button');login.textContent=fr?'Connexion':'دخول';
+authBox.append(email,pass,login);login.onclick=async()=>{login.disabled=true;try{session=await orderApi('/auth/v1/token?grant_type=password','POST',{email:email.value.trim(),password:pass.value});pass.value='';draw()}catch(e){alert((fr?'Connexion impossible: ':'تعذر الدخول: ')+e.message);login.disabled=false}};
+}else{
+const logout=document.createElement('button');logout.textContent=fr?'Déconnexion':'خروج';logout.onclick=()=>{session=null;draw()};authBox.append(logout);
+const send=document.createElement('button');send.className='action';send.textContent=fr?'Envoyer en cuisine':'إرسال للمطبخ';send.disabled=!cart.size;authBox.append(send);
+send.onclick=async()=>{send.disabled=true;try{await orderApi('/rest/v1/orders','POST',{items:Array.from(cart,([i,q])=>({name:orderMenu[i].name,quantity:q})),status:'pending'});cart.clear();draw();alert(fr?'Commande envoyée':'تم إرسال الطلب')}catch(e){alert((fr?'Envoi impossible: ':'تعذر الإرسال: ')+e.message);send.disabled=false}};
+}
+
 
 }
 launch.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)draw()};
