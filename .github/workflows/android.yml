@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'menu.html'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -36,13 +37,14 @@ jobs:
           mkdir -p app/assets app/src/com/snacksamad/app app/res/drawable
 
           cp index.html app/assets/index.html
+          cp menu.html app/assets/menu.html
           curl -fsSL "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" -o app/assets/zxing.min.js
           sed -i 's|https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js|zxing.min.js|g' app/assets/index.html
           cat > app/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
               package="com.snacksamad.app"
-              android:versionCode="4"
-              android:versionName="5.3">
+              android:versionCode="5"
+              android:versionName="5.4">
               <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="32"/>
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.CAMERA"/>
@@ -105,7 +107,18 @@ jobs:
                   web.getSettings().setDomStorageEnabled(true);
                   web.getSettings().setAllowContentAccess(true);
                   web.getSettings().setMediaPlaybackRequiresUserGesture(false);
-                  web.setWebViewClient(new WebViewClient());
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                          Uri uri = Uri.parse(url);
+                          if ("https".equals(uri.getScheme()) && "wa.me".equals(uri.getHost())) {
+                              try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+                              catch (Exception e) { Toast.makeText(MainActivity.this, "WhatsApp indisponible", Toast.LENGTH_SHORT).show(); }
+                              return true;
+                          }
+                          return !"file:///android_asset/index.html".equals(url) && !"file:///android_asset/menu.html".equals(url);
+                      }
+                  });
 
                   web.setWebChromeClient(new WebChromeClient() {
                       @Override
@@ -281,6 +294,22 @@ jobs:
             --key-pass pass:android \
             --out SNACK-SAMAD.apk aligned.apk
 
+      - name: Build separate customer APK
+        run: |
+          mkdir -p customer/assets customer/src/com/snacksamad/customer customer/classes customer/dex
+          cp menu.html customer/assets/menu.html
+          sed 's/com.snacksamad.app/com.snacksamad.customer/g; s/android:label="SNACK SAMAD"/android:label="SNACK SAMAD Menu"/g' app/AndroidManifest.xml > customer/AndroidManifest.xml
+          sed 's/package com.snacksamad.app;/package com.snacksamad.customer;/; s@web.loadUrl("file:///android_asset/index.html")@web.loadUrl("file:///android_asset/menu.html")@' app/src/com/snacksamad/app/MainActivity.java > customer/src/com/snacksamad/customer/MainActivity.java
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          "$BT/aapt2" link -I "$JAR" --manifest customer/AndroidManifest.xml -A customer/assets -o customer/unsigned.apk resources.zip
+          javac -source 8 -target 8 -classpath "$JAR" -d customer/classes customer/src/com/snacksamad/customer/MainActivity.java
+          "$BT/d8" --lib "$JAR" --min-api 23 --output customer/dex $(find customer/classes -name '*.class')
+          zip -j customer/unsigned.apk customer/dex/classes.dex
+          "$BT/zipalign" -f 4 customer/unsigned.apk customer/aligned.apk
+          "$BT/apksigner" sign --ks samad.keystore --ks-pass pass:android --key-pass pass:android --out SNACK-SAMAD-CLIENT.apk customer/aligned.apk
+          "$BT/apksigner" verify --verbose SNACK-SAMAD-CLIENT.apk
+
       - name: Verify signed APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose SNACK-SAMAD.apk
@@ -289,5 +318,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SNACK-SAMAD-APK
-          path: SNACK-SAMAD.apk
+          path: |
+            SNACK-SAMAD.apk
+            SNACK-SAMAD-CLIENT.apk
           if-no-files-found: error
