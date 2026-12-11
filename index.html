@@ -248,7 +248,7 @@ panel.dir=fr?'ltr':'rtl';
 panel.innerHTML='<button id="orderLang">'+(fr?'العربية':'Français')+'</button><h2>'+(fr?'Nouvelle commande':'طلب جديد')+'</h2><div class="grid" id="orderProducts"></div><h2>'+(fr?'Panier':'سلة الطلب')+'</h2><div id="orderCart"></div><strong id="orderTotal"></strong><p>'+(fr?'Brouillon local — envoi cuisine non connecté.':'مسودة محلية — الإرسال للمطبخ غير مربوط بعد.')+'</p>';
 panel.querySelector('#orderLang').onclick=()=>{fr=!fr;draw()};
 const products=panel.querySelector('#orderProducts');
-menu.forEach((p,i)=>{const b=document.createElement('button');b.className='card';b.textContent=p.name+' — '+money(p.price);b.onclick=()=>{cart.set(i,(cart.get(i)||0)+1);draw()};products.append(b)});
+menu.forEach((p,i)=>{const b=document.createElement('button');b.className='card';const names=['Kefta','Dinde','Chawarma dinde','Saucisses','Calamars','Gambas'];const label=fr?(p.material!=null&&names[p.material]?names[p.material]+' '+p.grams+' g':({'طورطيا عادي':'Tortilla nature','طورطيا ميكس':'Tortilla mixte','باغيط كومبلي':'Baguette complète','حريرة':'Harira'}[p.name]||p.name)):p.name;const img=customPhoto(p.image)||(p.material!=null?photo(p.material):'');if(img)b.innerHTML=img;const caption=document.createElement('span');caption.textContent=label+' — '+money(p.price);b.append(caption);b.onclick=()=>{cart.set(i,(cart.get(i)||0)+1);draw()};products.append(b)});
 let total=0;const rows=panel.querySelector('#orderCart');
 for(const [i,q] of cart){const p=menu[i];if(!p)continue;total+=Number(p.price)*q;const row=document.createElement('div');row.className='line';row.textContent=p.name+' × '+q+' — '+money(p.price*q)+' ';const b=document.createElement('button');b.textContent='−';b.onclick=()=>{q>1?cart.set(i,q-1):cart.delete(i);draw()};row.append(b);rows.append(row)}
 panel.querySelector('#orderTotal').textContent=(fr?'Total : ':'المجموع: ')+money(total);
@@ -256,3 +256,4 @@ panel.querySelector('#orderTotal').textContent=(fr?'Total : ':'المجموع: '
 launch.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)draw()};
 })();
 </script>
+<style>#samadOrderDraft{background:#fff8ec;border:2px solid #ffbc0d;color:#25201c}#samadOrderDraft h2{color:#b71920}#samadOrderDraft .grid .card{background:white!important;color:#25201c;border:1px solid #efdfc8}#samadOrderDraft .card span{display:block;padding:8px}#samadOrderDraft #orderTotal{display:block;background:#ffbc0d;color:#25201c;padding:16px;border-radius:12px;margin-top:12px}</style>
