@@ -114,7 +114,7 @@ fieldset{border-color:#504631!important}input{accent-color:var(--gold)}
 <fieldset id="weightBox"><legend>اختار الوزن</legend><div id="weights"></div></fieldset>
 <fieldset id="burgerBox" hidden><legend>نوع الهامبرغر</legend><label><input type="radio" name="burgerType" checked>كفتة</label></fieldset><fieldset id="tacoBox" hidden><legend>اختار نوع الطاكوس</legend><div id="proteins"></div></fieldset><p id="fillingHint">خلّي غير المكونات اللي بغيتي فالباغيط ديالك.</p><p id="dipHint">اختار صوص واحد أو أكثر لهاد الساندويتش.</p>
 <fieldset><legend>المكونات</legend><div id="fillings"></div></fieldset>
-<fieldset><legend>الصوصات مجاناً</legend><div id="dips"></div></fieldset>
+<fieldset><legend>اختار الصوصات مجاناً</legend><div id="dips"></div></fieldset>
 <label style="margin:8px 0 14px"><input type="checkbox" id="plain">بلا صوص</label>
 <button id="confirmBag"></button></dialog>
 <dialog id="panel"><section><div class="heading"><h2 id="heading">طلبك</h2><button aria-label="إغلاق" onclick="el('panel').close()">×</button></div><div id="checkout"><div id="cart"></div><h3 id="total"></h3><input id="customer" placeholder="الاسم (اختياري)"><select id="mode" style="width:100%;padding:12px"><option value="pickup">استلام من السناك / Retrait</option><option value="delivery">توصيل / Livraison (+10 DH)</option></select><input id="address" placeholder="عنوان التوصيل / Adresse" hidden><input id="phone" type="tel" placeholder="الهاتف / Téléphone"><fieldset id="otherSauces" style="border:1px solid #ead9c9;border-radius:12px"><legend>صوصات الإضافات مجاناً</legend><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label><input style="width:auto" type="checkbox" name="sauce" value="Algérienne"> Algérienne</label><label><input style="width:auto" type="checkbox" name="sauce" value="Andalouse"> Andalouse</label><label><input style="width:auto" type="checkbox" name="sauce" value="Ketchup"> Ketchup</label><label><input style="width:auto" type="checkbox" name="sauce" value="Mayonnaise"> Mayonnaise</label></div></fieldset><textarea id="note" placeholder="ملاحظات الطلب (اختياري)"></textarea></div><details id="account"><summary>حساب الزبون / Compte client</summary><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Mot de passe"><button id="login">دخول / Connexion</button><button id="register">إنشاء حساب / Inscription</button></details><p id="orderStatus" role="status"></p><button id="logout" hidden>خروج / Déconnexion</button><div id="tracking"></div><div id="actions"><button id="send" disabled>إرسال الطلب عبر WhatsApp</button><p>صيفط الرسالة فواتساب وتسنى تأكيد المحل.</p></div></section></dialog><style>:root{--mint:#007e69;--gold:#ffc540;--surface:#fff;color-scheme:light}
@@ -210,6 +210,7 @@ body,main,main .top,main #filters{background:#111917;color:#edf6f2}
 #filters{border-color:#2b3934}
 }
 </style><style>#customize #weights{display:flex;flex-wrap:wrap}#weights label{flex:1;justify-content:center;flex-direction:column;min-width:64px}#weights b{direction:ltr;color:#007260}#customize fieldset{min-width:0}#customize #dips{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}</style><style>#customize.taco .heading{position:static}#customize.taco>strong{display:none}#customize.taco fieldset{margin:5px 0;padding:7px}#customize.taco label{min-height:40px;padding:5px}#customize.taco #proteins{grid-template-columns:repeat(3,1fr)}#customize.taco #proteins label{font-size:13px;gap:3px}#customize.taco .heading h2{margin:7px 0}</style><style>
+#menu article button.sauce-choice{display:block;width:100%;padding:9px 2px;background:#d7eee6;color:#005948;border:0;border-radius:12px;font:700 14px Arial;cursor:pointer;min-height:40px;box-shadow:none}
 #menu article img.meal-photo,#menu article.featured img.meal-photo{
  aspect-ratio:1.12;object-fit:contain!important;object-position:center;
  background:transparent!important;mix-blend-mode:normal;padding:0;
@@ -414,6 +415,17 @@ pick.onclick=()=>{
  }
  sheet.showModal()
 };
+if(sandwich(first)){
+ const sauce=document.createElement('button');
+ sauce.type='button';sauce.className='sauce-choice';
+ sauce.textContent='اختار الصوص';
+ sauce.setAttribute('aria-label','اختار الصوص ديال '+name);
+ sauce.onclick=()=>{
+  pick.click();
+  if(el('customize').open)el('dips').closest('fieldset').scrollIntoView({block:'nearest'})
+ };
+ choices.append(sauce)
+}
 choices.append(pick);
 b.addEventListener('click',e=>{if(!e.target.closest('button'))pick.click()});
 b.style.cursor='pointer';
