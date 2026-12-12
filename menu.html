@@ -130,12 +130,12 @@ fieldset{border-color:#504631!important}input{accent-color:var(--gold)}
 </style>
 <dialog id="sizes" aria-labelledby="sizeTitle"><div class="heading"><h2 id="sizeTitle"></h2><button class="close" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button></div>اختار الوزن باش تزيد للسلة<div id="sizeList"></div></dialog><dialog id="customize" aria-labelledby="customTitle">
 <div class="heading"><h2 id="customTitle">باغيط كومبلي</h2><button aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button></div>
-<p>خلّي غير المكونات اللي بغيتي فالباغيط ديالك.</p>
+<p id="fillingHint">خلّي غير المكونات اللي بغيتي فالباغيط ديالك.</p><p id="dipHint">اختار صوص واحد أو أكثر لهاد الساندويتش.</p>
 <fieldset><legend>المكونات</legend><div id="fillings"></div></fieldset>
 <fieldset><legend>الصوصات مجاناً</legend><div id="dips"></div></fieldset>
-<p>إلا ما اخترتي حتى صوص، غادي نوجدوها بلا صوص.</p>
+<p>إلا ما اخترتي حتى صوص، غادي نوجدو الطلب بلا صوص.</p>
 <button id="confirmBag"></button></dialog>
-<dialog id="panel"><section><div class="heading"><h2 id="heading">طلبك</h2><button aria-label="إغلاق" onclick="el('panel').close()">×</button></div><div id="checkout"><div id="cart"></div><h3 id="total"></h3><input id="customer" placeholder="الاسم (اختياري)"><select id="mode" style="width:100%;padding:12px"><option value="pickup">استلام من السناك / Retrait</option><option value="delivery">توصيل / Livraison (+10 DH)</option></select><input id="address" placeholder="عنوان التوصيل / Adresse" hidden><input id="phone" type="tel" placeholder="الهاتف / Téléphone"><fieldset id="otherSauces" style="border:1px solid #ead9c9;border-radius:12px"><legend>صوصات باقي الطلب مجاناً</legend><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label><input style="width:auto" type="checkbox" name="sauce" value="Algérienne"> Algérienne</label><label><input style="width:auto" type="checkbox" name="sauce" value="Andalouse"> Andalouse</label><label><input style="width:auto" type="checkbox" name="sauce" value="Ketchup"> Ketchup</label><label><input style="width:auto" type="checkbox" name="sauce" value="Mayonnaise"> Mayonnaise</label></div></fieldset><textarea id="note" placeholder="ملاحظات الطلب (اختياري)"></textarea></div><details id="account"><summary>حساب الزبون / Compte client</summary><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Mot de passe"><button id="login">دخول / Connexion</button><button id="register">إنشاء حساب / Inscription</button></details><p id="orderStatus" role="status"></p><button id="logout" hidden>خروج / Déconnexion</button><div id="tracking"></div><div id="actions"><button id="send" disabled>إرسال الطلب عبر WhatsApp</button><p>صيفط الرسالة فواتساب وتسنى تأكيد المحل.</p></div></section></dialog><style>:root{--mint:#007e69;--gold:#ffc540;--surface:#fff;color-scheme:light}
+<dialog id="panel"><section><div class="heading"><h2 id="heading">طلبك</h2><button aria-label="إغلاق" onclick="el('panel').close()">×</button></div><div id="checkout"><div id="cart"></div><h3 id="total"></h3><input id="customer" placeholder="الاسم (اختياري)"><select id="mode" style="width:100%;padding:12px"><option value="pickup">استلام من السناك / Retrait</option><option value="delivery">توصيل / Livraison (+10 DH)</option></select><input id="address" placeholder="عنوان التوصيل / Adresse" hidden><input id="phone" type="tel" placeholder="الهاتف / Téléphone"><fieldset id="otherSauces" style="border:1px solid #ead9c9;border-radius:12px"><legend>صوصات الإضافات مجاناً</legend><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label><input style="width:auto" type="checkbox" name="sauce" value="Algérienne"> Algérienne</label><label><input style="width:auto" type="checkbox" name="sauce" value="Andalouse"> Andalouse</label><label><input style="width:auto" type="checkbox" name="sauce" value="Ketchup"> Ketchup</label><label><input style="width:auto" type="checkbox" name="sauce" value="Mayonnaise"> Mayonnaise</label></div></fieldset><textarea id="note" placeholder="ملاحظات الطلب (اختياري)"></textarea></div><details id="account"><summary>حساب الزبون / Compte client</summary><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Mot de passe"><button id="login">دخول / Connexion</button><button id="register">إنشاء حساب / Inscription</button></details><p id="orderStatus" role="status"></p><button id="logout" hidden>خروج / Déconnexion</button><div id="tracking"></div><div id="actions"><button id="send" disabled>إرسال الطلب عبر WhatsApp</button><p>صيفط الرسالة فواتساب وتسنى تأكيد المحل.</p></div></section></dialog><style>:root{--mint:#007e69;--gold:#ffc540;--surface:#fff;color-scheme:light}
 body{background:#f5f6f6;color:#202928}
 main{max-width:800px;background:white;padding:0 18px 128px}
 .top{background:white;margin:0 -18px;align-items:flex-start;padding:14px}
@@ -264,6 +264,8 @@ for(const mode of ['pickup','delivery'])el(mode).onclick=()=>{
  el('filters').append(button)
 });
 el('search').oninput=()=>{if(menu.length)renderMenu()};
+const kinds=name=>/coca|sprite|fanta|poms|hawai|الماء|غيث/i.test(name)?3:/فريت|حريرة/.test(name)?2:1;
+const sandwich=i=>kinds(menu[i][0])===1;
 const fillings=['طون','لانشون إسباني','لانشون مغربي','فريت','البيض','فرماج تاج'];
 const dips=Array.from(document.querySelectorAll('[name=sauce]'),x=>x.value);
 const special=i=>menu[i][0]==='باغيط كومبلي';
@@ -272,11 +274,15 @@ const maskOf=k=>Number(String(k).split(':')[1]||63);
 const picked=(list,bits)=>list.filter((_,j)=>bits&(1<<j)).join('، ');
 function description(k){
  const i=lineIndex(k),mask=maskOf(k);
- return menu[i][0]+(special(i)?' — '+picked(fillings,mask)+' — '+(picked(dips,mask>>6)||'بلا صوص'):'')
+ return menu[i][0]+(special(i)?' — '+picked(fillings,mask):'')+
+  (sandwich(i)?' — '+(picked(dips,mask>>6)||'بلا صوص'):'')
 }
 function configure(i,old=null){
  if(sending)return;
  const sheet=el('customize'),mask=old===null?63:maskOf(old);
+ el('customTitle').textContent=menu[i][0];
+ el('fillingHint').hidden=el('fillings').closest('fieldset').hidden=!special(i);
+ el('dipHint').hidden=special(i);
  const inputs=[];
  for(const [id,list] of [['fillings',fillings],['dips',dips]]){
   const box=el(id);box.replaceChildren();
@@ -304,7 +310,7 @@ function configure(i,old=null){
  sheet.showModal();sheet.scrollTop=0
 }
 function renderMenu(){el('menu').replaceChildren();const groups=new Map();menu.forEach(([name,price,imageUrl],i)=>{const base=name.replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();const k=base.toLowerCase();if(!groups.has(k))groups.set(k,{name:base,variants:[],imageUrl});const group=groups.get(k);group.variants.push(i);if(!group.imageUrl&&imageUrl)group.imageUrl=imageUrl});let shown=0,lastKind=-1;
-const kinds=name=>/coca|sprite|fanta|poms|hawai|الماء|غيث/i.test(name)?3:/فريت|حريرة/.test(name)?2:1;
+
 Array.from(groups.values()).sort((a,b)=>(a.name==='باغيط كومبلي'?0:kinds(a.name))-(b.name==='باغيط كومبلي'?0:kinds(b.name))).forEach(({name,variants,imageUrl})=>{
 const kind=kinds(name);
 if((category===4?!favorites.has(name):category&&category!==kind)||!name.toLowerCase().includes(el('search').value.trim().toLowerCase()))return;
@@ -346,11 +352,11 @@ if(multiple){
 b.append(choices);
 function addOne(j){
  if(sending)return;
- if(special(j))return configure(j);
+ if(sandwich(j))return configure(j);
  cart.set(j,(cart.get(j)||0)+1);draw()
 }
 const pick=document.createElement('button');pick.className='pick';
-pick.setAttribute('aria-label',(multiple?'اختار الوزن ديال ':special(first)?'اختار مكونات ':'زيد ')+name);
+pick.setAttribute('aria-label',(multiple?'اختار الوزن ديال ':special(first)?'اختار مكونات ':sandwich(first)?'اختار صوصات ':'زيد ')+name);
 const priceTag=document.createElement('em');priceTag.textContent=menu[first][1]+' DH';
 if(special(first))pick.setAttribute('title','اختار المكونات');
 else if(multiple)pick.append('من');
@@ -385,23 +391,23 @@ el('menu').append(b)});updateCounts();if(!shown&&menu.length)el('menu').innerHTM
 }
 function draw(){updateCounts();el('cart').replaceChildren();let total=0;for(const [i,q] of cart){const n=description(i),p=menu[lineIndex(i)][1];total+=p*q;const row=document.createElement('div');row.className='row';const label=document.createElement('span');label.textContent=n+' × '+q+' = '+p*q+' DH';const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{if(sending)return;q===1?cart.delete(i):cart.set(i,q-1);draw()};const plus=document.createElement('button');plus.textContent='+';
 plus.onclick=()=>{if(!sending){cart.set(i,q+1);draw()}};
-if(special(lineIndex(i))){
+if(sandwich(lineIndex(i))){
  const edit=document.createElement('button');edit.className='change';edit.textContent=q>1?'بدّل الاختيارات للكمية كاملة':'بدّل الاختيارات';
  edit.onclick=()=>configure(lineIndex(i),i);label.append(edit)
  }
- row.append(label,minus,plus);el('cart').append(row)}if(cart.size && el('mode').value==='delivery')total+=10;el('total').textContent='المجموع: '+total+' DH';el('send').disabled=!cart.size||sending;el('otherSauces').hidden=![...cart.keys()].some(k=>!special(lineIndex(k))&&!/coca|fanta|sprite|poms|hawai|الماء/i.test(menu[lineIndex(k)][0]));
+ row.append(label,minus,plus);el('cart').append(row)}if(cart.size && el('mode').value==='delivery')total+=10;el('total').textContent='المجموع: '+total+' DH';el('send').disabled=!cart.size||sending;el('otherSauces').hidden=![...cart.keys()].some(k=>kinds(menu[lineIndex(k)][0])===2);
  el('basket').hidden=!cart.size;
 el('count').textContent=[...cart.values()].reduce((a,b)=>a+b,0);
 el('amount').textContent=total+' DH';
 for(const mode of ['pickup','delivery'])el(mode).setAttribute('aria-pressed',el('mode').value===mode);
 if(menu.length)saveLocal('bag',Array.from(cart,([i,q])=>[menu[lineIndex(i)][3],q,maskOf(i)]));
 if(!cart.size)el('cart').textContent='السلة خاوية';
-return total}el('mode').onchange=()=>{el('address').hidden=el('mode').value!=='delivery';draw()};el('send').onclick=()=>{if(!cart.size||sending)return;if(!el('phone').value.trim()||(el('mode').value==='delivery'&&!el('address').value.trim())){alert('عمر الهاتف وعنوان التوصيل');return;}const msg=['SNACK SAMAD — طلب زبون',...Array.from(cart,([i,q])=>description(i)+' × '+q+' = '+menu[lineIndex(i)][1]*q+' DH'),'المجموع: '+draw()+' DH','طريقة الاستلام: '+(el('mode').value==='delivery'?'توصيل (+10 DH)':'استلام من السناك'),'الهاتف: '+el('phone').value,'العنوان: '+(el('mode').value==='delivery'?el('address').value:''),'الاسم: '+el('customer').value,'صوصات باقي الطلب: '+sauces(),'ملاحظات: '+el('note').value].join('\n');location.href='https://wa.me/212645403945?text='+encodeURIComponent(msg)};const sb=window.supabase?.createClient('https://vrvbdqstwkeduusxmklp.supabase.co','sb_publishable_UK5XtDZJcAVk0REJtt4XJw_8TMASghA');const status=t=>{el('orderStatus').textContent=t;if(!el('panel').open&&photoAdmin)alert(t);else el('orderStatus').scrollIntoView({block:'nearest'})};let sending=false,photoAdmin=false;sb?.auth.onAuthStateChange((_event,session)=>{const next=session?.user?.id==='fbef1b76-2267-48f6-b94c-fffd6831f42c';if(next!==photoAdmin){photoAdmin=next;if(menu.length)renderMenu()}});async function track(){if(!sb)return;const {data:{session}}=await sb.auth.getSession();el('logout').hidden=!session;el('tracking').replaceChildren();if(!session)return;const {data,error}=await sb.from('orders').select('id,status,created_at').eq('customer_id',session.user.id).order('created_at',{ascending:false}).limit(10);if(error)return;for(const o of data){const p=document.createElement('p');p.textContent='#'+o.id.slice(0,8)+' — '+({pending:'قيد الانتظار / En attente',preparing:'قيد التحضير / Préparation',ready:'واجد / Prête'}[o.status]||o.status);el('tracking').append(p)}}el('logout').onclick=async()=>{await sb.auth.signOut();track();status('تم الخروج')};setInterval(()=>track().catch(()=>{}),5000);track().catch(()=>{});async function auth(register){try{if(!sb)throw Error('Connexion indisponible');const args={email:el('email').value.trim(),password:el('password').value};const {data,error}=await (register?sb.auth.signUp(args):sb.auth.signInWithPassword(args));if(error)throw error;el('password').value='';status(data.session?'متصل / Connecté':'أكد البريد الإلكتروني / Confirmez votre email')}catch(e){status(e.message)}}el('login').onclick=()=>auth(false);el('register').onclick=()=>auth(true);draw();async function loadMenu(){el('menu').textContent='جاري تحميل المينيو…';try{const res=await fetch('https://vrvbdqstwkeduusxmklp.supabase.co/rest/v1/menu?select=id,name,price,image_url&available=eq.true&order=name',{headers:{apikey:'sb_publishable_UK5XtDZJcAVk0REJtt4XJw_8TMASghA'}});if(!res.ok)throw Error('HTTP '+res.status);const rows=await res.json();menu=rows.map(r=>[r.name,Number(r.price),r.image_url,r.id]);
+return total}el('mode').onchange=()=>{el('address').hidden=el('mode').value!=='delivery';draw()};el('send').onclick=()=>{if(!cart.size||sending)return;if(!el('phone').value.trim()||(el('mode').value==='delivery'&&!el('address').value.trim())){alert('عمر الهاتف وعنوان التوصيل');return;}const msg=['SNACK SAMAD — طلب زبون',...Array.from(cart,([i,q])=>description(i)+' × '+q+' = '+menu[lineIndex(i)][1]*q+' DH'),'المجموع: '+draw()+' DH','طريقة الاستلام: '+(el('mode').value==='delivery'?'توصيل (+10 DH)':'استلام من السناك'),'الهاتف: '+el('phone').value,'العنوان: '+(el('mode').value==='delivery'?el('address').value:''),'الاسم: '+el('customer').value,...(sauces()?['صوصات الإضافات: '+sauces()]:[]),'ملاحظات: '+el('note').value].join('\n');location.href='https://wa.me/212645403945?text='+encodeURIComponent(msg)};const sb=window.supabase?.createClient('https://vrvbdqstwkeduusxmklp.supabase.co','sb_publishable_UK5XtDZJcAVk0REJtt4XJw_8TMASghA');const status=t=>{el('orderStatus').textContent=t;if(!el('panel').open&&photoAdmin)alert(t);else el('orderStatus').scrollIntoView({block:'nearest'})};let sending=false,photoAdmin=false;sb?.auth.onAuthStateChange((_event,session)=>{const next=session?.user?.id==='fbef1b76-2267-48f6-b94c-fffd6831f42c';if(next!==photoAdmin){photoAdmin=next;if(menu.length)renderMenu()}});async function track(){if(!sb)return;const {data:{session}}=await sb.auth.getSession();el('logout').hidden=!session;el('tracking').replaceChildren();if(!session)return;const {data,error}=await sb.from('orders').select('id,status,created_at').eq('customer_id',session.user.id).order('created_at',{ascending:false}).limit(10);if(error)return;for(const o of data){const p=document.createElement('p');p.textContent='#'+o.id.slice(0,8)+' — '+({pending:'قيد الانتظار / En attente',preparing:'قيد التحضير / Préparation',ready:'واجد / Prête'}[o.status]||o.status);el('tracking').append(p)}}el('logout').onclick=async()=>{await sb.auth.signOut();track();status('تم الخروج')};setInterval(()=>track().catch(()=>{}),5000);track().catch(()=>{});async function auth(register){try{if(!sb)throw Error('Connexion indisponible');const args={email:el('email').value.trim(),password:el('password').value};const {data,error}=await (register?sb.auth.signUp(args):sb.auth.signInWithPassword(args));if(error)throw error;el('password').value='';status(data.session?'متصل / Connecté':'أكد البريد الإلكتروني / Confirmez votre email')}catch(e){status(e.message)}}el('login').onclick=()=>auth(false);el('register').onclick=()=>auth(true);draw();async function loadMenu(){el('menu').textContent='جاري تحميل المينيو…';try{const res=await fetch('https://vrvbdqstwkeduusxmklp.supabase.co/rest/v1/menu?select=id,name,price,image_url&available=eq.true&order=name',{headers:{apikey:'sb_publishable_UK5XtDZJcAVk0REJtt4XJw_8TMASghA'}});if(!res.ok)throw Error('HTTP '+res.status);const rows=await res.json();menu=rows.map(r=>[r.name,Number(r.price),r.image_url,r.id]);
 for(const row of readLocal('bag')){
 if(!Array.isArray(row))continue;
 const [id,q,m=63]=row,i=menu.findIndex(x=>x[3]===id);
 if(i>=0&&Number.isSafeInteger(q)&&q>0){
  const bits=Number.isInteger(m)&&m>0&&m<1024&&(m&63)?m:63;
- cart.set(special(i)?i+':'+bits:i,q)
+ cart.set(sandwich(i)?i+':'+bits:i,q)
  }}
 draw();renderMenu();if(!menu.length)el('menu').textContent='لا توجد منتجات متوفرة';}catch(e){el('menu').textContent='تعذر تحميل المينيو. تحقق من الإنترنت. ';const retry=document.createElement('button');retry.textContent='إعادة المحاولة';retry.onclick=loadMenu;el('menu').append(retry)}}loadMenu();</script></html>
