@@ -212,6 +212,20 @@ main .top button{background:#f1f6f5;box-shadow:none;color:#006c59}
 .shop h1 span{display:inline-block;color:#152920;background:#ffcb37;transform:skew(-9deg);padding:2px 9px 3px;border-radius:8px}
 .shop address{font:600 14px/1.7 system-ui,sans-serif;color:#364e48;margin:10px auto 0;text-wrap:balance}
 .shop address svg{color:#007e69;vertical-align:middle;margin-left:4px}
+</style><style>#menu article,#menu article.featured{--card:#f2f7f5;background:var(--card)!important;border-color:#e8f0ed;box-shadow:none}
+#menu article .food,#menu article img,#menu article.featured img{background-color:transparent!important}
+#menu article img{mix-blend-mode:multiply;object-fit:contain!important;padding:6px}
+#menu article .fav{background:var(--card);box-shadow:none}
+#menu article .pick b,#menu article.featured .pick b{background:#d7eee6}
+@media(prefers-color-scheme:dark){
+body,main,main .top,main #filters{background:#111917;color:#edf6f2}
+.shop h1,.shop address,.shop address svg,#menu h2,#menu article strong,#menu article.featured strong,#menu article .pick em,#menu article.featured .pick em,#menu article .pick{color:#f4faf7}
+#menu article,#menu article.featured{--card:#202e2a;border-color:#293d36}
+#menu article small,#menu article.featured small,#menu article .sizes,#menu article .fav{color:#c0d6cd}
+#menu article:has(img){--card:#f2f7f5}
+#menu article:has(img) strong,#menu article:has(img) small,#menu article:has(img) .pick,#menu article:has(img) .pick em,#menu article:has(img) .fav{color:#17352d}
+#filters{border-color:#2b3934}
+}
 </style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
 document.getElementById('shareLink').onclick=async()=>{
  if(location.hostname==='appassets.androidplatform.net'){location.href='/share-app';return}
