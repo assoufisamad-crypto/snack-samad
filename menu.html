@@ -183,7 +183,25 @@ h2,#total,#orderStatus,#customize legend,.row .change{color:var(--mint)}
 #menu h2{margin:14px 0 0}
 .brandRow{padding-bottom:12px}
 #customize input{accent-color:#007e69}
-</style><style>#send{background:#007e69!important;color:white}.top button{font-size:12px;padding:0 10px}#shareBox input{font-size:14px}</style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
+</style><style>#send{background:#007e69!important;color:white}.top button{font-size:12px;padding:0 10px}#shareBox input{font-size:14px}</style><style>#menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#menu h2{grid-column:1/-1;margin:12px 0 0;font-size:20px}
+#menu article,#menu article.featured{padding:0 10px 10px!important;min-height:0;overflow:hidden!important;border-radius:19px!important;border:1px solid #e6eeeb;box-shadow:0 4px 14px #114f4209;align-items:stretch;justify-content:start}
+#menu article img,#menu article.featured img,#menu article .art,#menu article.featured .art,#menu .food{position:static;display:block;box-sizing:border-box;width:100%;height:auto!important;aspect-ratio:1.22;object-fit:contain;border-radius:0;background-color:white;margin:10px auto 3px;flex:none}
+#menu article img.drink-photo{background:white}
+#menu article .fav{left:4px!important;top:4px;width:32px;height:32px;min-height:32px;box-shadow:none;background:#fffffff0;color:#43655b}
+#menu article strong,#menu article.featured strong{font-size:15px;font-weight:750;padding:2px 0 4px}
+#menu article small,#menu article.featured small{font-size:12px;line-height:1.55;padding:0 0 6px}
+#menu article .choices,#menu article.featured .choices{margin-top:auto;align-self:stretch}
+#menu article .pick,#menu article.featured .pick{display:flex;align-items:center;justify-content:start!important;min-height:38px;width:100%;font-size:12px}
+#menu article .pick b,#menu article.featured .pick b{position:static;margin-inline-start:auto!important;box-shadow:none;border:0;width:36px;height:36px;flex:none}
+#menu article .pick em,#menu article.featured .pick em{font-size:14px}
+#menu .food{background-image:url('food.webp');background-repeat:no-repeat;background-size:400% auto}
+@media(min-width:600px){#menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:780px){#menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){#menu{gap:8px}#menu article,#menu article.featured{padding:0 6px 7px!important}}
+#menu article.featured{grid-column:auto}#menu .food{clip-path:inset(0 5% 0 5% round 26%)}
+#menu .food{aspect-ratio:1.12}
+</style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
 document.getElementById('shareLink').onclick=async()=>{
  if(location.hostname==='appassets.androidplatform.net'){location.href='/share-app';return}
  try{
@@ -275,11 +293,18 @@ const art=document.createElement('div');
 art.className='art';art.style.cssText='display:grid;place-items:center;background:#fff4da;border-radius:10px;height:120px;font-size:56px';
 art.style.fontSize='13px';art.style.color='#ffcf56';art.style.fontWeight='bold';art.textContent='SNACK SAMAD';
 return art}
-if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl||fallback;if(drink||imageUrl?.startsWith('data:image/'))img.classList.add('custom-photo');if(drink)img.classList.add('drink-photo');img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(fallback&&img.src!==fallback){img.src=fallback}else if(drinkArt&&img.getAttribute('src')!==drinkArt){img.src=drinkArt}else{img.replaceWith(placeholder())}};b.append(img)}else b.append(placeholder());const title=document.createElement('strong');title.textContent=drink?(drink[1]==='Ghayt'?'Ghayt 50 cl — غيث':drink[1]+' 25 cl'):name;b.append(title);
+const tile=[/كومبلي|complet/,/شاورما|shawarma/,/صوصيص|saucisse/,/طورطيا عادي/,/طورطيا ميكس/,/غامبا|gambas/,/كالامار|calamar/,/كفتة|kefta/,/داند|dinde/,/حريرة|harira/,/فريت|frites/].findIndex(pattern=>pattern.test(key));
+ if(!imageUrl&&tile>=0){
+  const art=document.createElement('div');art.className='food';
+  art.setAttribute('role','img');art.setAttribute('aria-label',name);
+  art.style.backgroundPosition=[1,34,66,99,0,33,66,99,1,35,67][tile]+'% '+[8,49,93][Math.floor(tile/4)]+'%';
+  art.style.clipPath='inset(0 '+[0,5,1,0,0,1,1,0,0,5,4][tile]+'% 0 '+[1,5,4,1,0,3,2,1,0,5,5][tile]+'% round 22%)';
+  b.append(art)
+ }else if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl||fallback;if(drink||imageUrl?.startsWith('data:image/'))img.classList.add('custom-photo');if(drink)img.classList.add('drink-photo');img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(fallback&&img.src!==fallback){img.src=fallback}else if(drinkArt&&img.getAttribute('src')!==drinkArt){img.src=drinkArt}else{img.replaceWith(placeholder())}};b.append(img)}else b.append(placeholder());const title=document.createElement('strong');title.textContent=drink?(drink[1]==='Ghayt'?'Ghayt 50 cl — غيث':drink[1]+' 25 cl'):name;b.append(title);
 if(name==='باغيط كومبلي'){
  b.classList.add('featured');
  const info=document.createElement('small');
- info.textContent='اختار المكونات والصوصات اللي بغيتي';
+ info.textContent='اختار المكونات والصوصات';
  b.append(info)
 }if(photoAdmin){const edit=document.createElement('button');edit.textContent='Modifier la photo';edit.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{if(!f.files[0])return;const bitmap=await createImageBitmap(f.files[0]);const c=document.createElement('canvas');const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bitmap,0,0,c.width,c.height);const url=c.toDataURL('image/png');const {data,error}=await sb.from('menu').update({image_url:url}).in('id',variants.map(j=>menu[j][3])).select('id');if(error||!data?.length)throw Error(error?.message||'Permission refusée');variants.forEach(j=>menu[j][2]=url);renderMenu();status('Photo enregistrée')}catch(e){status(e.message)}};f.click()};b.append(edit)}const fav=document.createElement('button');
 fav.className='fav';
