@@ -224,11 +224,17 @@ body,main,main .top,main #filters{background:#111917;color:#edf6f2}
 .shop h1,.shop address,.shop address svg,#menu h2,#menu article strong,#menu article.featured strong,#menu article .pick em,#menu article.featured .pick em,#menu article .pick{color:#f4faf7}
 #menu article,#menu article.featured{--card:#202e2a;border-color:#293d36}
 #menu article small,#menu article.featured small,#menu article .sizes,#menu article .fav{color:#c0d6cd}
-#menu article:has(img){--card:#f2f7f5}
-#menu article:has(img) strong,#menu article:has(img) small,#menu article:has(img) .pick,#menu article:has(img) .pick em,#menu article:has(img) .fav{color:#17352d}
+#menu article:has(img.drink-photo){--card:#f2f7f5}
+#menu article:has(img.drink-photo) strong,#menu article:has(img.drink-photo) small,#menu article:has(img.drink-photo) .pick,#menu article:has(img.drink-photo) .pick em,#menu article:has(img.drink-photo) .fav{color:#17352d}
 #filters{border-color:#2b3934}
 }
-</style><style>#customize #weights{display:flex;flex-wrap:wrap}#weights label{flex:1;justify-content:center;flex-direction:column;min-width:64px}#weights b{direction:ltr;color:#007260}#customize fieldset{min-width:0}#customize #dips{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}</style><style>#customize.taco .heading{position:static}#customize.taco>strong{display:none}#customize.taco fieldset{margin:5px 0;padding:7px}#customize.taco label{min-height:40px;padding:5px}#customize.taco #proteins{grid-template-columns:repeat(3,1fr)}#customize.taco #proteins label{font-size:13px;gap:3px}#customize.taco .heading h2{margin:7px 0}</style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
+</style><style>#customize #weights{display:flex;flex-wrap:wrap}#weights label{flex:1;justify-content:center;flex-direction:column;min-width:64px}#weights b{direction:ltr;color:#007260}#customize fieldset{min-width:0}#customize #dips{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}</style><style>#customize.taco .heading{position:static}#customize.taco>strong{display:none}#customize.taco fieldset{margin:5px 0;padding:7px}#customize.taco label{min-height:40px;padding:5px}#customize.taco #proteins{grid-template-columns:repeat(3,1fr)}#customize.taco #proteins label{font-size:13px;gap:3px}#customize.taco .heading h2{margin:7px 0}</style><style>
+#menu article img.meal-photo,#menu article.featured img.meal-photo{
+ aspect-ratio:1.12;object-fit:contain!important;object-position:center;
+ background:transparent!important;mix-blend-mode:normal;padding:0;
+ border-radius:0;clip-path:none;margin:10px auto 3px;
+}
+</style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
 if(navigator.share)document.getElementById('shareLink').textContent='شارك الرابط';
 document.getElementById('shareLink').onclick=async()=>{
  if(!navigator.share)document.getElementById('shareLink').textContent='نسخ الرابط';
@@ -372,7 +378,7 @@ const tile=[/كومبلي|complet/,/شاورما|shawarma/,/صوصيص|saucisse/
   art.style.backgroundPosition=[1,34,66,99,0,33,66,99,1,35,67][tile]+'% '+[8,49,93][Math.floor(tile/4)]+'%';
   art.style.clipPath='inset(0 '+[0,5,1,0,0,1,1,0,0,5,4][tile]+'% 0 '+[1,5,4,1,0,3,2,1,0,5,5][tile]+'% round 22%)';
   b.append(art)
- }else if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl||fallback;if(drink||imageUrl?.startsWith('data:image/'))img.classList.add('custom-photo');if(drink)img.classList.add('drink-photo');img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(fallback&&img.src!==fallback){img.src=fallback}else if(drinkArt&&img.getAttribute('src')!==drinkArt){img.src=drinkArt}else{img.replaceWith(placeholder())}};b.append(img)}else b.append(placeholder());const title=document.createElement('strong');title.textContent=drink?(drink[1]==='Ghayt'?'Ghayt 50 cl — غيث':drink[1]+' 25 cl'):productTitle(name);b.append(title);
+ }else if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl||fallback;if(drink||imageUrl?.startsWith('data:image/'))img.classList.add('custom-photo');if(drink)img.classList.add('drink-photo');else img.classList.add('meal-photo');img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(fallback&&img.src!==fallback){img.src=fallback}else if(drinkArt&&img.getAttribute('src')!==drinkArt){img.src=drinkArt}else{img.replaceWith(placeholder())}};b.append(img)}else b.append(placeholder());const title=document.createElement('strong');title.textContent=drink?(drink[1]==='Ghayt'?'Ghayt 50 cl — غيث':drink[1]+' 25 cl'):productTitle(name);b.append(title);
 if(name==='باغيط كومبلي'){
  b.classList.add('featured');
  const info=document.createElement('small');
