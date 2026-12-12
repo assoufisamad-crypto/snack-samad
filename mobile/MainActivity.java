@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
     Uri uri=request.getUrl();
     if(request.isForMainFrame() && (ROOT+"share-app").equals(uri.toString())){
      Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain");
-     share.putExtra(Intent.EXTRA_TEXT,"SNACK SAMAD · Android https://raw.githubusercontent.com/assoufisamad-crypto/snack-samad/snack-samad-pro/mobile/SnackSamad.apk");
+     share.putExtra(Intent.EXTRA_TEXT,"SNACK SAMAD · Android https://assoufisamad-crypto.github.io/snack-samad/app/");
      startActivity(Intent.createChooser(share,"شارك التطبيق"));
      return true;
     }
@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
     catch(android.content.ActivityNotFoundException e){files=null;return false;}
    }
   });
-  cache=new File(getFilesDir(),"samad-ui-1");
+  cache=new File(getFilesDir(),"samad-ui-19");
   try{page=MenuUpdate.cached(cache,MenuUpdate.read(getAssets().open("index.html"),MenuUpdate.LIMIT));}
   catch(IOException failure){throw new IllegalStateException(failure);}
  }

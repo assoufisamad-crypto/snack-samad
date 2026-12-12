@@ -277,7 +277,11 @@ const kinds=name=>/coca|sprite|fanta|poms|hawai|الماء|غيث/i.test(name)?3
 const sandwich=i=>kinds(menu[i][0])===1;
 const productTitle=name=>name==='هامبرغر بالكفتة'?'هامبرغر':name;
 const tacoTypes=['كفتة','داند','غامبا','كالامار','ميكس'];
-const isTaco=i=>/^طاكوس (عادي|XL)$/i.test(menu[i][0]);
+function tacoSize(name){
+ const match=name.trim().match(/^(?:طاكوس|تاكوس|tacos?)\s*[-–]?\s*(عادي|normal|regular|x\s*l|اكس\s*ل|إكس\s*إل)$/i);
+ return !match?'':/^(عادي|normal|regular)$/i.test(match[1])?'عادي':'XL'
+}
+const isTaco=i=>!!tacoSize(menu[i][0]);
 const fillings=['طون','لانشون إسباني','لانشون مغربي','فريت','البيض','فرماج تاج'];
 const dips=Array.from(document.querySelectorAll('[name=sauce]'),x=>x.value);
 const special=i=>menu[i][0]==='باغيط كومبلي';
@@ -292,7 +296,7 @@ function description(k){
 function configure(i,old=null){
  if(sending)return;
  const sheet=el('customize'),mask=old===null?63:maskOf(old);
- const base=n=>n.replace(/^طاكوس (عادي|XL)$/i,'طاكوس').replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();
+ const base=n=>tacoSize(n)?'طاكوس':n.replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();
  const title=base(menu[i][0]);
  el('customTitle').textContent=productTitle(title);
  el('burgerBox').hidden=title!=='هامبرغر بالكفتة';
@@ -315,7 +319,7 @@ function configure(i,old=null){
   radio.type='radio';radio.name='portion';radio.checked=i===j;
   radio.onchange=()=>{if(radio.checked)i=j};
   price.textContent=menu[j][1]+' DH';
-  label.append(radio,taco?menu[j][0].split(" ")[1]:menu[j][0].match(/\d+\s*(?:grammes|gr|g|غرام)/i)?.[0]||menu[j][0],price);
+  label.append(radio,taco?tacoSize(menu[j][0]):menu[j][0].match(/\d+\s*(?:grammes|gr|g|غرام)/i)?.[0]||menu[j][0],price);
   el('weights').append(label)
  }
  el('fillingHint').hidden=el('fillings').closest('fieldset').hidden=!special(i);
@@ -350,7 +354,7 @@ function configure(i,old=null){
  };
  sheet.showModal();sheet.scrollTop=0
 }
-function renderMenu(){el('menu').replaceChildren();const groups=new Map();menu.forEach(([name,price,imageUrl],i)=>{const base=name.replace(/^طاكوس (عادي|XL)$/i,'طاكوس').replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();const k=base.toLowerCase();if(!groups.has(k))groups.set(k,{name:base,variants:[],imageUrl});const group=groups.get(k);group.variants.push(i);if(!group.imageUrl&&imageUrl)group.imageUrl=imageUrl});let shown=0,lastKind=-1;
+function renderMenu(){el('menu').replaceChildren();const groups=new Map();menu.forEach(([name,price,imageUrl],i)=>{const base=tacoSize(name)?'طاكوس':name.replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();const k=base.toLowerCase();if(!groups.has(k))groups.set(k,{name:base,variants:[],imageUrl});const group=groups.get(k);group.variants.push(i);if(!group.imageUrl&&imageUrl)group.imageUrl=imageUrl});let shown=0,lastKind=-1;
 
 Array.from(groups.values()).sort((a,b)=>(a.name==='باغيط كومبلي'?0:kinds(a.name))-(b.name==='باغيط كومبلي'?0:kinds(b.name))).forEach(({name,variants,imageUrl})=>{
 const kind=kinds(name);
@@ -391,6 +395,12 @@ mark();fav.onclick=()=>{favorites.has(name)?favorites.delete(name):favorites.add
 const choices=document.createElement('div');choices.className='choices';
 variants.sort((a,b)=>menu[a][1]-menu[b][1]);
 const first=variants[0],multiple=variants.length>1;
+if(isTaco(first)){
+ b.classList.add('taco-card');
+ const hint=document.createElement('small');
+ hint.textContent='اختار الحجم والنوع والصوصات';
+ b.append(hint)
+}
 if(multiple&&!isTaco(first)){
  const sizes=document.createElement('small');sizes.className='sizes';
  sizes.textContent=variants.map(j=>menu[j][0].match(/\d+\s*(?:grammes|gr|g|غرام)/i)?.[0]).filter(Boolean).join('  ·  ');
@@ -428,7 +438,7 @@ b.addEventListener('click',e=>{if(!e.target.closest('button'))pick.click()});
 b.style.cursor='pointer';
 el('menu').append(b)});updateCounts();if(!shown&&menu.length)el('menu').innerHTML='<p>ما كاين حتى منتوج بهاد الاختيار</p>';}function updateCounts(){
  for(const badge of document.querySelectorAll('[data-product]')){
-  const baseName=i=>menu[i][0].replace(/^طاكوس (عادي|XL)$/i,'طاكوس').replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();
+  const baseName=i=>isTaco(i)?'طاكوس':menu[i][0].replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();
   const qty=[...cart].reduce((n,[k,q])=>n+(baseName(lineIndex(k))===baseName(+badge.dataset.product)?q:0),0);
   badge.textContent=qty||'+';
   badge.style.fontSize=qty?'17px':'26px';
