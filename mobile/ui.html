@@ -112,7 +112,7 @@ fieldset{border-color:#504631!important}input{accent-color:var(--gold)}
 <div class="heading"><h2 id="customTitle">باغيط كومبلي</h2><button aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button></div>
 <strong style="display:block;margin:6px 0 12px">شنو بغيتي تزيد فيه؟</strong>
 <fieldset id="weightBox"><legend>اختار الوزن</legend><div id="weights"></div></fieldset>
-<fieldset id="tacoBox" hidden><legend>بآش بغيتي الطاكوس؟</legend><div id="proteins"></div></fieldset><p id="fillingHint">خلّي غير المكونات اللي بغيتي فالباغيط ديالك.</p><p id="dipHint">اختار صوص واحد أو أكثر لهاد الساندويتش.</p>
+<fieldset id="burgerBox" hidden><legend>نوع الهامبرغر</legend><label><input type="radio" name="burgerType" checked>كفتة</label></fieldset><fieldset id="tacoBox" hidden><legend>اختار نوع الطاكوس</legend><div id="proteins"></div></fieldset><p id="fillingHint">خلّي غير المكونات اللي بغيتي فالباغيط ديالك.</p><p id="dipHint">اختار صوص واحد أو أكثر لهاد الساندويتش.</p>
 <fieldset><legend>المكونات</legend><div id="fillings"></div></fieldset>
 <fieldset><legend>الصوصات مجاناً</legend><div id="dips"></div></fieldset>
 <label style="margin:8px 0 14px"><input type="checkbox" id="plain">بلا صوص</label>
@@ -248,6 +248,7 @@ for(const mode of ['pickup','delivery'])el(mode).onclick=()=>{
 el('search').oninput=()=>{if(menu.length)renderMenu()};
 const kinds=name=>/coca|sprite|fanta|poms|hawai|الماء|غيث/i.test(name)?3:/فريت|حريرة/.test(name)?2:1;
 const sandwich=i=>kinds(menu[i][0])===1;
+const productTitle=name=>name==='هامبرغر بالكفتة'?'هامبرغر':name;
 const tacoTypes=['كفتة','داند','غامبا','كالامار','ميكس'];
 const isTaco=i=>/^طاكوس (عادي|XL)$/i.test(menu[i][0]);
 const fillings=['طون','لانشون إسباني','لانشون مغربي','فريت','البيض','فرماج تاج'];
@@ -266,7 +267,8 @@ function configure(i,old=null){
  const sheet=el('customize'),mask=old===null?63:maskOf(old);
  const base=n=>n.replace(/^طاكوس (عادي|XL)$/i,'طاكوس').replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();
  const title=base(menu[i][0]);
- el('customTitle').textContent=title;
+ el('customTitle').textContent=productTitle(title);
+ el('burgerBox').hidden=title!=='هامبرغر بالكفتة';
  const taco=isTaco(i);sheet.classList.toggle('taco',taco);
  el('weightBox').querySelector('legend').textContent=taco?'اختار الحجم':'اختار الوزن';
  el('tacoBox').hidden=!taco;
@@ -349,7 +351,7 @@ const tile=[/كومبلي|complet/,/شاورما|shawarma/,/صوصيص|saucisse/
   art.style.backgroundPosition=[1,34,66,99,0,33,66,99,1,35,67][tile]+'% '+[8,49,93][Math.floor(tile/4)]+'%';
   art.style.clipPath='inset(0 '+[0,5,1,0,0,1,1,0,0,5,4][tile]+'% 0 '+[1,5,4,1,0,3,2,1,0,5,5][tile]+'% round 22%)';
   b.append(art)
- }else if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl||fallback;if(drink||imageUrl?.startsWith('data:image/'))img.classList.add('custom-photo');if(drink)img.classList.add('drink-photo');img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(fallback&&img.src!==fallback){img.src=fallback}else if(drinkArt&&img.getAttribute('src')!==drinkArt){img.src=drinkArt}else{img.replaceWith(placeholder())}};b.append(img)}else b.append(placeholder());const title=document.createElement('strong');title.textContent=drink?(drink[1]==='Ghayt'?'Ghayt 50 cl — غيث':drink[1]+' 25 cl'):name;b.append(title);
+ }else if(imageUrl||fallback){const img=document.createElement('img');img.src=imageUrl||fallback;if(drink||imageUrl?.startsWith('data:image/'))img.classList.add('custom-photo');if(drink)img.classList.add('drink-photo');img.alt=name;img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(fallback&&img.src!==fallback){img.src=fallback}else if(drinkArt&&img.getAttribute('src')!==drinkArt){img.src=drinkArt}else{img.replaceWith(placeholder())}};b.append(img)}else b.append(placeholder());const title=document.createElement('strong');title.textContent=drink?(drink[1]==='Ghayt'?'Ghayt 50 cl — غيث':drink[1]+' 25 cl'):productTitle(name);b.append(title);
 if(name==='باغيط كومبلي'){
  b.classList.add('featured');
  const info=document.createElement('small');
@@ -362,9 +364,9 @@ mark();fav.onclick=()=>{favorites.has(name)?favorites.delete(name):favorites.add
 const choices=document.createElement('div');choices.className='choices';
 variants.sort((a,b)=>menu[a][1]-menu[b][1]);
 const first=variants[0],multiple=variants.length>1;
-if(multiple){
+if(multiple&&!isTaco(first)){
  const sizes=document.createElement('small');sizes.className='sizes';
- sizes.textContent=isTaco(first)?variants.map(j=>menu[j][0].split(' ')[1]).join(' · '):variants.map(j=>menu[j][0].match(/\d+\s*(?:grammes|gr|g|غرام)/i)?.[0]).filter(Boolean).join('  ·  ');
+ sizes.textContent=variants.map(j=>menu[j][0].match(/\d+\s*(?:grammes|gr|g|غرام)/i)?.[0]).filter(Boolean).join('  ·  ');
  sizes.dir='ltr';sizes.style.textAlign='right';b.append(sizes)
 }
 b.append(choices);
