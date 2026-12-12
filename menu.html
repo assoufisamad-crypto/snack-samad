@@ -130,10 +130,12 @@ fieldset{border-color:#504631!important}input{accent-color:var(--gold)}
 </style>
 <dialog id="sizes" aria-labelledby="sizeTitle"><div class="heading"><h2 id="sizeTitle"></h2><button class="close" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button></div>اختار الوزن باش تزيد للسلة<div id="sizeList"></div></dialog><dialog id="customize" aria-labelledby="customTitle">
 <div class="heading"><h2 id="customTitle">باغيط كومبلي</h2><button aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button></div>
+<strong style="display:block;margin:6px 0 12px">شنو بغيتي تزيد فيه؟</strong>
+<fieldset id="weightBox"><legend>اختار الوزن</legend><div id="weights"></div></fieldset>
 <p id="fillingHint">خلّي غير المكونات اللي بغيتي فالباغيط ديالك.</p><p id="dipHint">اختار صوص واحد أو أكثر لهاد الساندويتش.</p>
 <fieldset><legend>المكونات</legend><div id="fillings"></div></fieldset>
 <fieldset><legend>الصوصات مجاناً</legend><div id="dips"></div></fieldset>
-<p>إلا ما اخترتي حتى صوص، غادي نوجدو الطلب بلا صوص.</p>
+<label style="margin:8px 0 14px"><input type="checkbox" id="plain">بلا صوص</label>
 <button id="confirmBag"></button></dialog>
 <dialog id="panel"><section><div class="heading"><h2 id="heading">طلبك</h2><button aria-label="إغلاق" onclick="el('panel').close()">×</button></div><div id="checkout"><div id="cart"></div><h3 id="total"></h3><input id="customer" placeholder="الاسم (اختياري)"><select id="mode" style="width:100%;padding:12px"><option value="pickup">استلام من السناك / Retrait</option><option value="delivery">توصيل / Livraison (+10 DH)</option></select><input id="address" placeholder="عنوان التوصيل / Adresse" hidden><input id="phone" type="tel" placeholder="الهاتف / Téléphone"><fieldset id="otherSauces" style="border:1px solid #ead9c9;border-radius:12px"><legend>صوصات الإضافات مجاناً</legend><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label><input style="width:auto" type="checkbox" name="sauce" value="Algérienne"> Algérienne</label><label><input style="width:auto" type="checkbox" name="sauce" value="Andalouse"> Andalouse</label><label><input style="width:auto" type="checkbox" name="sauce" value="Ketchup"> Ketchup</label><label><input style="width:auto" type="checkbox" name="sauce" value="Mayonnaise"> Mayonnaise</label></div></fieldset><textarea id="note" placeholder="ملاحظات الطلب (اختياري)"></textarea></div><details id="account"><summary>حساب الزبون / Compte client</summary><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Mot de passe"><button id="login">دخول / Connexion</button><button id="register">إنشاء حساب / Inscription</button></details><p id="orderStatus" role="status"></p><button id="logout" hidden>خروج / Déconnexion</button><div id="tracking"></div><div id="actions"><button id="send" disabled>إرسال الطلب عبر WhatsApp</button><p>صيفط الرسالة فواتساب وتسنى تأكيد المحل.</p></div></section></dialog><style>:root{--mint:#007e69;--gold:#ffc540;--surface:#fff;color-scheme:light}
 body{background:#f5f6f6;color:#202928}
@@ -226,7 +228,7 @@ body,main,main .top,main #filters{background:#111917;color:#edf6f2}
 #menu article:has(img) strong,#menu article:has(img) small,#menu article:has(img) .pick,#menu article:has(img) .pick em,#menu article:has(img) .fav{color:#17352d}
 #filters{border-color:#2b3934}
 }
-</style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
+</style><style>#customize #weights{display:flex;flex-wrap:wrap}#weights label{flex:1;justify-content:center;flex-direction:column;min-width:64px}#weights b{direction:ltr;color:#007260}#customize fieldset{min-width:0}#customize #dips{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}</style></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script><script>const appLink=document.querySelector('#shareBox input').value;
 document.getElementById('shareLink').onclick=async()=>{
  if(location.hostname==='appassets.androidplatform.net'){location.href='/share-app';return}
  try{
@@ -280,7 +282,20 @@ function description(k){
 function configure(i,old=null){
  if(sending)return;
  const sheet=el('customize'),mask=old===null?63:maskOf(old);
- el('customTitle').textContent=menu[i][0];
+ const base=n=>n.replace(/\s*[-–(]?\s*\d+\s*(?:g|gr|grammes|غرام)\s*\)?\s*$/i,'').trim();
+ const title=base(menu[i][0]);
+ el('customTitle').textContent=title;
+ const options=menu.map((_,j)=>j).filter(j=>base(menu[j][0]).toLowerCase()===title.toLowerCase()).sort((a,b)=>menu[a][1]-menu[b][1]);
+ el('weightBox').hidden=options.length<2;
+ el('weights').replaceChildren();
+ for(const j of options){
+  const label=document.createElement('label'),radio=document.createElement('input'),price=document.createElement('b');
+  radio.type='radio';radio.name='portion';radio.checked=i===j;
+  radio.onchange=()=>{if(radio.checked)i=j};
+  price.textContent=menu[j][1]+' DH';
+  label.append(radio,menu[j][0].match(/\d+\s*(?:grammes|gr|g|غرام)/i)?.[0]||menu[j][0],price);
+  el('weights').append(label)
+ }
  el('fillingHint').hidden=el('fillings').closest('fieldset').hidden=!special(i);
  el('dipHint').hidden=special(i);
  const inputs=[];
@@ -292,10 +307,14 @@ function configure(i,old=null){
    inputs.push(input);label.append(input,text);box.append(label)
   })
  }
+ const plain=el('plain'),sauceInputs=inputs.slice(6);
+ plain.checked=!sauceInputs.some(x=>x.checked);
+ plain.onchange=()=>{if(plain.checked)sauceInputs.forEach(x=>x.checked=false)};
  const save=el('confirmBag');
  function update(){
+  plain.checked=!sauceInputs.some(x=>x.checked);
   save.disabled=!inputs.slice(0,6).some(x=>x.checked);
-  save.textContent=save.disabled?'اختار مكوّن واحد على الأقل':old===null?'زيد للسلة · '+menu[i][1]+' DH':'حفظ التغييرات';
+  save.textContent=save.disabled?'اختار مكوّن واحد على الأقل':old===null?'زيد للسلة · '+menu[i][1]+' DH':'حفظ التغييرات · '+(menu[i][1]*cart.get(old))+' DH';
  }
  sheet.onchange=update;update();
  save.onclick=()=>{
@@ -364,7 +383,7 @@ const plus=document.createElement('b');plus.dataset.product=first;plus.textConte
 pick.append(priceTag,plus);
 pick.onclick=()=>{
  if(sending)return;
- if(!multiple)return addOne(first);
+ if(sandwich(first)||!multiple)return addOne(first);
  const sheet=el('sizes'),list=el('sizeList');
  el('sizeTitle').textContent=name;list.replaceChildren();
  for(const idx of variants){
