@@ -7,10 +7,13 @@ on:
     paths:
       - 'index.html'
       - 'menu.html'
+      - 'download.html'
       - '.github/workflows/android.yml'
 
 permissions:
-  contents: read
+  contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build:
@@ -26,7 +29,8 @@ jobs:
 
       - name: Validate customer JavaScript
         run: |
-          python3 -c "import re; from pathlib import Path; s=Path('menu.html').read_text(); Path('/tmp/menu-check.js').write_text('\n'.join(re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S)))"
+          python3 -c "import re; from pathlib import Path; s=Path('menu.html').read_text(); Path('/tmp/menu-check.js').write_text('
+'.join(re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S)))"
           node --check /tmp/menu-check.js
 
       - name: Setup Android SDK
@@ -321,6 +325,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose SNACK-SAMAD.apk
           test -s SNACK-SAMAD.apk
 
+      - name: Publish customer APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: SNACK SAMAD Latest APK
+          make_latest: true
+          files: SNACK-SAMAD-CLIENT.apk
+          fail_on_unmatched_files: true
+
       - uses: actions/upload-artifact@v4
         with:
           name: SNACK-SAMAD-APK
@@ -328,4 +341,38 @@ jobs:
             SNACK-SAMAD.apk
             SNACK-SAMAD-CLIENT.apk
           if-no-files-found: error
-\n\ndeploy-download-page:\n  needs: build\n  runs-on: ubuntu-latest\n  steps:\n    - uses: actions/checkout@v4\n    - uses: actions/configure-pages@v5\n    - name: Prepare download page\n      run: |\n        mkdir -p public\n        cp download.html public/index.html\n    - uses: actions/upload-pages-artifact@v3\n      with:\n        path: public\n    - name: Deploy download page\n      id: deployment\n      uses: actions/deploy-pages@v4\n
+
+
+deploy-download-page:
+  needs: build
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/configure-pages@v5
+    - name: Prepare download page
+      run: |
+        mkdir -p public
+        cp download.html public/index.html
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        path: public
+    - name: Deploy download page
+      id: deployment
+      uses: actions/deploy-pages@v4
+
+deploy-download-page:
+  needs: build
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/configure-pages@v5
+    - name: Prepare download page
+      run: |
+        mkdir -p public
+        cp download.html public/index.html
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        path: public
+    - name: Deploy download page
+      id: deployment
+      uses: actions/deploy-pages@v4
