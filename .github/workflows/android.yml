@@ -341,19 +341,20 @@ jobs:
           if-no-files-found: error
 
 
-deploy-download-page:
-  needs: build
-  runs-on: ubuntu-latest
-  steps:
-    - uses: actions/checkout@v4
-    - uses: actions/configure-pages@v5
-    - name: Prepare download page
-      run: |
-        mkdir -p public
-        cp download.html public/index.html
-    - uses: actions/upload-pages-artifact@v3
-      with:
-        path: public
-    - name: Deploy download page
-      id: deployment
-      uses: actions/deploy-pages@v4
+  deploy-download-page:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare download page
+        run: |
+          mkdir -p public
+          cp download.html public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy download page
+        id: deployment
+        uses: actions/deploy-pages@v4
+  
