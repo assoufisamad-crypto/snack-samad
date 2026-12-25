@@ -328,3 +328,4 @@ jobs:
             SNACK-SAMAD.apk
             SNACK-SAMAD-CLIENT.apk
           if-no-files-found: error
+\n\ndeploy-download-page:\n  needs: build\n  runs-on: ubuntu-latest\n  steps:\n    - uses: actions/checkout@v4\n    - uses: actions/configure-pages@v5\n    - name: Prepare download page\n      run: |\n        mkdir -p public\n        cp download.html public/index.html\n    - uses: actions/upload-pages-artifact@v3\n      with:\n        path: public\n    - name: Deploy download page\n      id: deployment\n      uses: actions/deploy-pages@v4\n
