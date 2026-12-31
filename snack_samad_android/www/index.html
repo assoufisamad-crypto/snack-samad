@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111"><title>SNACK SAMAD</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">S</div><div><b>SNACK SAMAD</b><small>Tayb w Le9li</small></div></div>
+  <div class="headright"><small id="clockNow"></small><button class="iconbtn" id="cartJump">🛒 <span id="cartCount">0</span></button></div>
+</header>
+<main>
+<section class="hero"><div><span class="tag">مرحبا بكم</span><h1>شنو بغيتي تاكل اليوم؟</h1><p>اختار الماكلة ديالك وصايب الطلب ديالك بسهولة.</p></div><div class="heroFood">🍔</div></section>
+<nav class="tabs" id="tabs">
+<button class="active" data-cat="all">الكل</button><button data-cat="sandwich">Sandwich</button><button data-cat="tacos">Tacos</button><button data-cat="tortilla">Tortilla</button><button data-cat="grill">Grillades</button><button data-cat="drink">Boissons</button>
+</nav>
+<section><div class="sectionhead"><h2>Menu</h2><span>الأثمنة بالدرهم</span></div><div id="products" class="products"></div></section>
+<section class="orderbox" id="order">
+<div class="sectionhead"><h2>السلة ديالك</h2><button class="clear" id="clearCart">مسح السلة</button></div>
+<div id="cartItems"><p class="empty">مازال ما زدتي حتى حاجة.</p></div>
+<div class="total"><span>المجموع</span><strong id="total">0 DH</strong></div>
+<div class="fields">
+<label>الاسم<input id="customer" placeholder="الاسم ديالك"></label>
+<label>رقم الهاتف<input id="phone" inputmode="tel" placeholder="06..."></label>
+<label>نوع الطلب<select id="orderType"><option value="داخل المحل">داخل المحل</option><option value="التوصيل">التوصيل</option></select></label>
+<label id="addressWrap" class="hidden">العنوان<input id="address" placeholder="العنوان ديال التوصيل"></label>
+<label class="wide">ملاحظة عامة<textarea id="generalNote" placeholder="شي ملاحظة على الطلب..."></textarea></label>
+</div>
+<button class="whatsapp" id="sendOrder">صيفط الطلب عبر WhatsApp</button>
+<p class="hint">الطلب كيتفتح فواتساب باش تأكدو مع المحل.</p>
+</section>
+<section class="admin" id="admin">
+<details><summary>لوحة التسيير ديال المول</summary>
+<div id="loginArea"><label>كلمة السر<input type="password" id="adminPass" placeholder="كلمة السر"></label><button id="login">دخول</button><p class="hint">لوحة محلية على نفس الجهاز.</p></div>
+<div id="adminPanel" class="hidden"><div class="stats"><div><small>عدد الطلبات المسجلة</small><b id="ordersStat">0</b></div><div><small>المصاريف المسجلة</small><b id="expensesStat">0 DH</b></div></div>
+<label>مصاريف جديدة (DH)<input id="expenseAmount" type="number" min="0" step=".5"></label><label>الوصف<input id="expenseDesc" placeholder="مثلا: خضرة، زيت..."></label><button id="addExpense">تسجيل المصروف</button><button class="clear" id="logout">خروج</button><div id="expenseList"></div></div>
+</details></section>
+</main>
+<footer>© SNACK SAMAD · Bon appétit</footer>
+<div class="modal hidden" id="customModal"><div class="modalcard"><button class="close" id="closeModal">×</button><h2 id="modalTitle">تخصيص الطلب</h2><p class="hint">اختار الإضافات والصلصات اللي بغيتي.</p><div id="customOptions"></div><label>ملاحظة خاصة بهاد المنتوج<textarea id="itemNote" placeholder="مثلا: بلا بصل..."></textarea></label><button class="whatsapp" id="confirmCustom">زيد للسلة</button></div></div>
+<script src="app.js"></script>
+</body></html>
