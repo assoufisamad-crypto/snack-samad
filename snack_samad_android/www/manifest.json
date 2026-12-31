@@ -1,0 +1,9 @@
+{
+  "name": "SNACK SAMAD",
+  "short_name": "SNACK SAMAD",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#111111",
+  "orientation": "portrait"
+}
